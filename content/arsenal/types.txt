@@ -1,0 +1,203 @@
+# Family | Region or tradition | Names separated by ; with aliases after =
+Sword|Multiple regions|Sword;Short sword;Bronze Age sword;Iron Age sword;Greatsword=Two-handed sword;Backsword;Broadsword;Basket-hilted sword;Hunting sword;Sword cane=Swordstick;Cavalry sword
+Sword|Mediterranean|Xiphos;Kopis;Makhaira=Machaira;Falcata;Gladius;Mainz gladius;Pompeii gladius;Fulham gladius;Gladius Hispaniensis;Spatha;Falx;Rhomphaia;Sica;Paramerion;Schiavona;Cinquedea;Spada da lato=Sidesword;Montante;Spadone
+Sword|Europe|Naue II sword;Antenna sword;La Tène sword;Migration period sword;Ring sword;Viking sword;Ulfberht sword;Arming sword=Knightly sword;Longsword;Hand-and-a-half sword=Bastard sword;Claymore;Zweihänder=Bidenhänder;Estoc=Tuck;Falchion;Messer=Großes Messer;Kriegsmesser;Katzbalger;Dussack=Dusack;Rapier;Cup-hilted rapier;Swept-hilt rapier;Pappenheimer rapier;Smallsword=Small sword;Colichemarde;Spadroon;Swiss degen;Walloon sword;Mortuary sword;Highland basket-hilted sword;Schiavonesca;Reitschwert;Hanger;Koncerz;Panzerstecher;Pallasch;Seax=Scramasax;Langseax
+Sabre|Multiple regions|Sabre=Saber;Cutlass;Scimitar;Cavalry sabre;Naval cutlass
+Sabre|Europe|Szabla;Karabela;Hussar sabre;Shashka=Shasqua;British 1796 light cavalry sabre;British 1803 infantry sabre;British 1821 light cavalry sabre;British 1853 cavalry sword;British 1885 cavalry sword;British 1890 cavalry sword;French AN IX light cavalry sabre;French 1822 cavalry sabre;Briquet sabre
+Sword|Europe|French 1831 infantry sword;British 1796 heavy cavalry sword;British 1796 infantry officer sword;British 1822 infantry officer sword;British 1845 infantry officer sword;British 1897 infantry officer sword;French AN XIII cuirassier sword
+Sabre|West and Central Asia|Shamshir=Shamsheer;Kilij=Kılıç;Yataghan=Yatağan;Pulwar=Pulouar;Saif;Mameluke sword;Bukhara sabre
+Sword|West and Central Asia|Acinaces=Akinakes;Elamite sword;Luristan sword;Qaddara;Arab straight sword;Kattara
+Sword|Africa|Khopesh;Kaskara;Takouba=Takoba;Flyssa;Shotel;Seme;Akrafena;Ida;Ikul;Ikakalaka;Ngulu;Billao=Bilao;Nimcha;Mandinka sabre;Ethiopian gurade
+Sword|South Asia|Khanda;Talwar=Tulwar;Firangi;Pata=Gauntlet sword;Urumi=Chuttuval;Kastane;Kora sword;Moplah sword;Sirohi sword;Hengdang;Kirpan;Sosun pattah;Indian tegha;Naga dao
+Sword|China|Jian;Two-handed jian=Shuangshou jian;Hook sword=Shuang gou;Bronze jian;Han ring-pommel sword
+Sabre|China|Dao;Changdao;Dadao;Liuyedao;Yanmaodao;Piandao;Niuweidao;Wodao;Zhanmadao;Butterfly sword=Hudiedao;Peidao
+Sword|Japan|Chokutō;Tsurugi=Ken sword;Tachi;Kodachi;Ōdachi=Nodachi;Katana;Wakizashi;Nagamaki;Uchigatana;Shikomizue;Kyū guntō;Kenukigata tachi
+Sword|Korea|Hwandudaedo;Hwando;Geom;Ssangsudo;Jedok geom
+Sword|Southeast Asia|Dha=Daab;Krabi;Mandau;Klewang;Golok;Parang;Niabor;Balato;Amanremu;Alamang;Kabeala;Sikin panjang;Pandat;Langgai tinggang;Luwuk;Parang nabur;Kampilan;Kalis;Barong sword;Bolo knife;Panabas;Pinuti;Dahong palay;Sundang;Pirah;Bangkung;Ginunting
+Sword|Americas|Model 1832 foot artillery sword;Model 1840 Army NCO sword;Model 1850 staff and field officers' sword;Model 1852 naval officers' sword;Macuahuitl=Macana with obsidian blades
+Sabre|Americas|Model 1840 cavalry saber;Model 1840 light artillery saber;Model 1860 light cavalry saber;M1860 cutlass;Machete;Espada ancha
+Sword|Oceania|Shark tooth sword;Leiomano
+Dagger|Multiple regions|Dagger;Knife;Flint dagger;Copper dagger;Bronze dagger;Parrying dagger=Main-gauche;Push dagger;Boot knife;Hunting knife
+Dagger|Europe|Pugio;Parazonium;Rondel dagger=Roundel dagger;Ballock dagger=Bollock dagger=Ballock knife;Baselard;Misericorde;Quillon dagger;Dirk;Sgian-dubh;Stiletto=Stylet;Poignard;Eared dagger;Swordbreaker;Trident dagger;Anelace;Navaja;Puukko;Sevillana knife;Dudgeon dagger
+Dagger|West and Central Asia|Qama=Kindjal=Khanjali;Jambiya=Janbiya;Khanjar;Kard;Pesh-kabz;Bebut;Khyber knife=Salawar yataghan;Bichak;Yemenite jambiya
+Dagger|Africa|Jile;Wrist knife;Telek;Genoui;Koummya;Arm dagger;Sudanese arm knife
+Dagger|South Asia|Katar=Punch dagger;Bichuwa=Bichwa;Chilanum;Khanjarli;Kukri=Khukuri;Pichangatti;Piha kaetta;Chhura;Jamadhar katari;Hooded katar;Scissors katar
+Dagger|Japan|Tantō;Aikuchi-mounted tantō;Kaiken;Yoroi-dōshi;Hachiwara=Kabutowari;Kogatana;Sasuga
+Dagger|Southeast Asia|Kris=Keris;Badik;Karambit=Kerambit;Rencong;Sewar;Balisong;Kujang;Gunong;Si euli;Palitai;Dha hmyaung
+Dagger|Americas|Corvo;Bowie knife;Arkansas toothpick;Hudson Bay knife;Facón;Obsidian knife;Tumi
+Bayonet|Multiple regions|Bayonet;Plug bayonet;Socket bayonet;Spike bayonet;Sword bayonet;Knife bayonet;Trowel bayonet;Yataghan bayonet;Baker sword bayonet;Pattern 1853 socket bayonet;Pattern 1876 bayonet;Pattern 1888 bayonet;Chassepot bayonet;Gras bayonet;Lebel bayonet;US M1892 bayonet;Japanese Type 30 bayonet
+Axe|Multiple regions|Axe;Battle axe;Double axe;Hatchet;Axe-hammer;Stone axe;Copper axe;Bronze axe;Socketed axe;Boarding axe;Two-handed axe
+Axe|Europe|Dane axe;Bearded axe;Bardiche=Berdiche;Lochaber axe;Horseman's axe;Shepherd's axe=Fokos
+Axe|Africa|Egyptian duckbill axe;Egyptian epsilon axe;Konda axe;Songye axe;Shona battle axe;Zulu battle axe;Kilonda
+Axe|West and Central Asia|Tabar;Tabarzin;Sagaris;Ottoman teber
+Axe|South Asia|Parashu;Gandasa;Bhuj=Axe knife;Tangi
+Axe|East Asia|Yue axe;Fu axe;Masakari=Ono
+Axe|Americas|Tomahawk;Pipe tomahawk;Spiked tomahawk;Inca battle axe
+Club|Multiple regions|Club;Cudgel;Spiked club;War club;Stone-headed club;Truncheon;Sap;Slapjack
+Club|Europe|Shillelagh;Knobbed club;Goedendag;Quarterstaff;Baton
+Club|Africa|Knobkerrie=Iwisa;Rungu;Donga stick
+Club|Americas|Gunstock war club;Ball-headed war club;Tomahawk club;Amazonian paddle club;Macana
+Club|Oceania|Waddy=Nulla nulla;Mere pounamu;Patu;Patu onewa;Patu paraoa;Wahaika;Kotiate;Taiaha;Tewhatewha;Pouwhenua;Ula;I ula tavatava;Totokia;Cula cula;Gata club;Cali club;Kinikini;Apaʻapai;Pālau
+Club|East Asia|Kanabō=Tetsubō;Jitte=Jutte;Tonfa;Bō;Jō;Hanbō;Gun staff;Tie bian;Jian iron mace;Langyabang
+Club|South Asia|Lathi;Danda;Vajra mushti
+Mace|Multiple regions|Mace;Flanged mace;Knobbed mace;Spiked mace;Morning star;Stone mace;Pernach;Six-flanged mace=Shestopyor
+Mace|Africa|Predynastic disc mace;Pear-shaped mace
+Mace|West and Central Asia|Gurz=Gorz;Shishpar;Bozdoğan;Bull-headed mace
+Mace|South Asia|Gada
+Mace|Americas|Andean star mace;Champi
+Hammer|Multiple regions|War hammer;Horseman's pick;War pick;Maul;Bec de corbin;Lucerne hammer;Nadziak;Obuch
+Hammer|Asia|Chui;Zaghnal
+Flexible|Multiple regions|Military flail;Two-handed war flail;Chain mace;Kisten;Chain whip;Scourge;Lasso;Bolas=Boleadoras;Weighted chain;Fighting net;Gladiator's net
+Flexible|East Asia|Kusarigama;Kusari-fundō=Manriki-gusari;Kyoketsu-shoge;Nunchaku;Three-section staff;Meteor hammer;Rope dart;Nine-section whip
+Fist|Multiple regions|Brass knuckles=Knuckleduster;Cestus;Scissor gladiator weapon;Bagh nakh=Tiger claws;Tekko;Tekkō-kagi;Deer horn knives;Sai
+Spear|Multiple regions|Spear;Thrusting spear;Fire-hardened wooden spear;Stone-tipped spear;Bone-tipped spear;Bronze spear;Iron spear;Winged spear;Leaf-bladed spear;Boar spear;Trident;Harpoon;Barbed spear;Boarding pike;Spetum;Military fork
+Spear|Mediterranean|Dory=Doru;Hasta;Gladiator's trident=Fuscina;Byzantine kontarion;Menavlion
+Spear|Europe|Viking spear;Ahlspiess=Awl pike;Bohemian earspoon;Partisan=Partizan;Spontoon=Half-pike;Ranseur=Runka;Corsesca;Brandistock
+Spear|Africa|Assegai=Assegay;Iklwa;Maasai spear;Somali spear;Tuareg spear
+Spear|South Asia|Barcha;Bhala;Vel;Sang spear;Bamboo spear
+Spear|East Asia|Qiang;Mao spear;Shemao;Yari;Su yari;Jūmonji yari;Kama yari;Kuda yari;Sasumata;Chang spear;Dangpa
+Spear|Southeast Asia|Sibat;Budiak;Tombak;Bangkaw
+Spear|Oceania|Tao spear;Huata;Pololū;Ihe;Fijian barbed spear
+Spear|Americas|Tepoztopilli;Plains lance;Inuit harpoon;Mapuche lance
+Pike|Multiple regions|Pike
+Pike|Mediterranean|Sarissa=Sarisa
+Pike|Europe|Swiss pike;Landsknecht pike;Scottish schiltron spear;Spanish tercio pike;English Civil War pike
+Pike|East Asia|Nagae yari;Jangchang
+Lance|Multiple regions|Lance;Cavalry lance;Couched lance;Light lance
+Lance|Mediterranean|Xyston;Kontos=Contus;Roman lancea
+Lance|Europe|Hussar lance=Kopia;Uhlan lance;Cossack lance;British cavalry lance;Polish lancer lance
+Lance|Asia|Chinese cavalry shuo;Mughal lance;Bengal lancer lance;Qing cavalry lance
+Polearm|Europe|Halberd;Swiss halberd;German halberd;Italian halberd;Bill=Billhook;Black bill;Welsh hook;Glaive;Glaive-guisarme;Guisarme;Fauchard;Voulge;Pollaxe=Poleaxe;Bec de faucon;Sovnya;War scythe;Jedwart stave;Viking atgeir;Gisarme-voulge;Polehammer;Planson
+Polearm|East Asia|Ge=Dagger-axe;Ji=Chinese halberd;Fang tian ji;Guandao=Yanyuedao;Podao;Wolf brush=Langxian;Monk's spade;Naginata;Ōnaginata;Bisento;Sodegarami;Tsukubō;Woldo;Hyeopdo
+Polearm|South Asia|Aruval
+Javelin|Multiple regions|Javelin;Throwing spear;Dart;Light javelin;Barbed javelin;Throwing lance
+Javelin|Mediterranean|Pilum;Heavy pilum;Light pilum;Plumbata=Martiobarbulus;Verutum;Soliferrum;Falarica;Akon;Gaesum;Angon;Roman spiculum
+Javelin|Africa|South African throwing assegai;Numidian javelin
+Javelin|Europe|Kern dart;Framea
+Javelin|Asia|Uchi-ne;Biao dart
+Thrower|Multiple regions|Spear thrower=Dart thrower;Throwing strap=Amentum=Ankyle
+Thrower|Americas|Atlatl;Inuit throwing board;Tlingit throwing board
+Thrower|Oceania|Woomera
+Throwing blade|Europe|Francisca=Frankish throwing axe
+Throwing blade|Multiple regions|Throwing knife;Throwing axe
+Throwing blade|Africa|Mambele;Kpinga=Hunga munga;Trumbash;Kulbeda;Musri;Sengese
+Throwing blade|South Asia|Chakram=Chakkar;Valari
+Throwing blade|East Asia|Shuriken;Bō shuriken;Hira shuriken;Kunai;Feidao
+Thrown object|Multiple regions|Throwing stone;Throwing stick;Rabbit stick;Throwing club
+Thrown object|Oceania|Boomerang;Non-returning boomerang=Kylie;Lil-lil
+Thrown object|Africa|Egyptian throwstick;Sudanese throwing stick
+Thrown object|Americas|Bola perdida;Inuit bird bolas;Hopi throwing stick
+Sling|Multiple regions|Sling;Staff sling=Fustibalus;Shepherd's sling;Lead-bullet sling
+Sling|Mediterranean|Balearic sling;Rhodian sling
+Sling|Americas|Andean sling=Warak'a;Aztec sling=Tematlatl
+Sling|Oceania|Hawaiian stone sling=Maʻa;Chamorro sling
+Blowgun|Multiple regions|Blowgun=Blowpipe
+Blowgun|Americas|Cherokee blowgun;Amazonian blowgun;Maya blowgun
+Blowgun|Southeast Asia|Sumpitan=Sumpit;Malay blowpipe
+Blowgun|Japan|Fukiya
+Bow|Multiple regions|Bow;Self bow;Recurve bow;Composite bow;Reflex bow;Flatbow;Longbow;Short bow;Sinew-backed bow;Cable-backed bow;Pellet bow
+Bow|Europe|English longbow=Welsh longbow;Viking longbow;Holmegaard bow;Mary Rose longbow;Hungarian composite bow
+Bow|Mediterranean|Scythian bow;Cretan bow;Roman composite bow;Byzantine composite bow;Egyptian angular bow
+Bow|West and Central Asia|Assyrian bow;Persian composite bow;Parthian bow;Turkish bow=Ottoman bow;Crimean Tatar bow;Arab composite bow;Mamluk bow;Hunnic bow;Mongol bow
+Bow|East Asia|Manchu bow=Qing bow;Chinese composite bow;Korean horn bow=Gakgung;Yumi;Daikyū;Hankyū;Shigetō;Bamboo-backed Japanese bow;Tibetan bow
+Bow|South Asia|Indian steel bow;Mughal composite bow;Indian bamboo longbow;Bhutanese bamboo bow
+Bow|Africa|Nubian bow;San hunting bow;Hadza bow
+Bow|Americas|Plains short bow;Inuit cable-backed bow;Amazonian palm bow;Comanche bow;Apache bow;Cherokee longbow;Mexica bow=Tlahuitolli
+Bow|Oceania|Papuan longbow;Solomon Islands bow
+Crossbow|Multiple regions|Crossbow;Light crossbow;Heavy crossbow;Repeating crossbow;Pellet crossbow=Stonebow;Mounted crossbow;Hand crossbow
+Crossbow|Europe|Arbalest;Gastraphetes=Belly bow;Genoese crossbow;Windlass crossbow;Cranequin crossbow;Goat's foot crossbow;Steel prod crossbow;Composite prod crossbow;Balestrino
+Crossbow|East Asia|Chinese crossbow=Nu crossbow;Zhuge nu=Chu-ko-nu;Han crossbow;Bed crossbow=Chuangzi nu;Double-bow crossbow;Triple-bow crossbow;Japanese ōyumi
+Crossbow|Southeast Asia|Montagnard crossbow;Vietnamese crossbow
+Crossbow|Africa|African crossbow
+Siege bow|Mediterranean|Oxybeles;Scorpio=Scorpion bolt thrower;Cheiroballistra=Manuballista;Ballista;Carroballista;Polybolos;Lithobolos
+Siege bow|Europe|Springald=Espringal;Great crossbow
+Siege bow|Asia|Siege crossbow;Multi-bow ballista
+Catapult|Multiple regions|Catapult;Mangonel;Traction trebuchet;Counterweight trebuchet;Hybrid trebuchet;Trebuchet;Perrier;Onager
+Catapult|Asia|Chinese traction trebuchet;Huihui pao;Manjaniq
+Catapult|Europe|Couillard;Bricole;Warwolf trebuchet
+Siege assault|Multiple regions|Battering ram;Covered ram;Suspended battering ram;Siege hook;Siege tower;Siege drill;Sapping pick
+Siege assault|Mediterranean|Helepolis;Corvus boarding bridge;Harpax
+Fire weapon|Multiple regions|Fire arrow;Flaming javelin;Incendiary pot;Fire ship;Fire raft;Fire lance=Huo qiang;Fire tube;Incendiary grenade
+Fire weapon|Mediterranean|Greek fire siphon;Cheirosiphon;Byzantine fire pot;Naphtha pot
+Fire weapon|East Asia|Fierce-fire oil cabinet;Fire dragon issuing from water
+Rocket|Multiple regions|War rocket;Rocket arrow
+Rocket|East Asia|Hwacha;Singijeon;Chinese rocket arrow;Nest of bees rocket launcher
+Rocket|South Asia|Mysorean rocket
+Rocket|Europe|Congreve rocket;Hale rocket;Zasyadko rocket
+Grenade|Multiple regions|Hand grenade;Cast-iron grenade;Ceramic grenade;Glass grenade;Grenade musket=Hand mortar;Petard;Powder pot;Stinkpot;Carcass incendiary shell
+Grenade|East Asia|Thunder crash bomb=Zhen tian lei;Thunderclap bomb
+Grenade|Americas|Ketchum grenade;Rains grenade;Excelsior grenade
+Mine|Multiple regions|Siege mine;Land mine;Fougasse;Naval mine=Sea mine;Contact mine;Command mine;Floating mine;Powder ship;Hellburner
+Mine|Americas|Rains land mine;Confederate keg torpedo;Coal torpedo;Singer mine
+Naval|Multiple regions|Naval ram;Grappling hook;Spar torpedo;Towed torpedo;Self-propelled torpedo;Whitehead torpedo;Howell torpedo;Schwartzkopff torpedo;Brennan torpedo;Harvey torpedo;Lay torpedo
+Cannon|Ottoman Empire|Abus gun
+Volley gun|Americas|Agar machine gun;Confederate Revolving Cannon;Gatling gun;Gorgas machine gun
+Revolver|Europe|Apache revolver=Revolver knuckleduster;Beaumont–Adams revolver;Bodeo Model 1889;British Bull Dog revolver;Enfield Revolver;Kerr's Patent Revolver;Lefaucheux M1854;Lefaucheux M1858;Lefaucheux-Francotte M. 71;M1870 Gasser;M1879 Reichsrevolver;Swiss Model 1882 revolver;Mauser C78 "zig-zag";1872 Swiss revolver;Modèle 1873 revolver;Modèle 1892 revolver;Nagant M1895;Rast & Gasser M1898;Tranter revolver;Velo-dog;Webley Longspur;Webley Revolver
+Revolver|Japan|Type 26 revolver
+Revolver|Americas|Colt 1851 Navy Revolver;Colt Army Model 1860;Colt Dragoon Revolver;Colt House Revolver;Colt M1861 Navy;Colt M1877;Colt M1878;Colt M1892;Colt Model 1855 Sidehammer Pocket Revolver;Colt Model 1871–72 Open Top;Colt New Line;Colt Open Top Pocket Model Revolver;Colt Paterson;Colt Pocket Percussion Revolvers;Colt Single Action Army=Colt Peacemaker;LeMat Revolver;Remington Model 1858;Remington Model 1875;Remington Model 1890;Remington-Beals Pocket Revolver;Savage 1861 Navy;Slocum revolver;Smith & Wesson Model 1;Smith & Wesson Model 1 1/2;Smith & Wesson Model 2;Smith & Wesson No. 3 Revolver;Schofield Model 3;Smith & Wesson Model No. 2 Army;Smith & Wesson Military & Police Model 1899;Smith & Wesson Safety Hammerless;Starr revolver;Walch Revolver;Walker Colt=Colt Walker
+Pistol|Americas|Derringer;Remington double derringer;Harpers Ferry Model 1805;Remington Naval Model 1865 Pistol;Remington Rider Single Shot Pistol;Remington Zig-Zag Derringer
+Pistol|Europe|Lancaster pistol;Petronel;Werder pistol model 1869
+Self-loading pistol|Europe|Bergmann 1896;Borchardt C-93;Mannlicher M1894;Mauser C96=Broomhandle Mauser;Salvator Dormus pistol;Schwarzlose Model 1898
+Machine gun|Americas|M1895 Colt–Browning machine gun
+Machine gun|Europe|Maxim Gun;Salvator-Dormus M1893
+Volley gun|Europe|Mitrailleuse;Nordenfelt gun;Ribauldequin
+Hand cannon|China|Che Dian Chong;Heilongjiang hand cannon;Huochong;San yan chong
+Hand cannon|Southeast Asia|Bedil tombak
+Matchlock|Multiple regions|Arquebus;Caliver
+Matchlock|Japan|Hinawaju=Tanegashima;Ōdzutsu
+Matchlock|Southeast Asia|Java arquebus
+Musket|Southeast Asia|Istinggar
+Musket|Europe|Augustin Infantry Musket Model 1842;Blunderbuss;Brown Bess;Charleville musket;Potzdam Musket
+Musket|Americas|Model 1816 Musket;Model 1795 Musket;Springfield Model 1842
+Shotgun|Americas|Coach gun;Spencer 1882;Winchester Model 1887;Winchester Model 1893;Winchester Model 1897
+Rifle|Europe|Baker rifle;Brunswick rifle;Lorenz rifle;Pattern 1853 Enfield=Enfield rifle-musket;Pattern 1861 Enfield musketoon;Whitworth rifle
+Rifle|Americas|Fayetteville rifle;Harpers Ferry Model 1803;M1841 Mississippi rifle;Springfield Model 1855;Model 1814 common rifle;Model 1817 common rifle;Richmond rifle;Springfield Model 1861;Springfield Model 1863
+Breechloader|Europe|Berdan rifle;Dreyse Model 1841=Dreyse needle gun;Ferguson rifle;Fusil modèle 1866=Chassepot;Fusil Gras mle 1874=Gras rifle;Werndl–Holub rifle;M1871 Beaumont;Martini–Henry;Gewehr 71=Mauser Model 1871
+Breechloader|Americas|Ballard Rifle;Burnside carbine;Frank Wesson Rifles;Gallager carbine;M1819 Hall rifle;Joslyn rifle;Maynard carbine;Merrill carbine;Palmer Model 1865;Remington M1867;Remington Rolling Block rifle;Sharps Rifle;Sharps & Hankins Model 1862 carbine;Smith carbine;Springfield Model 1865;Springfield Model 1866;Springfield Model 1868;Springfield Model 1871;Springfield Model 1873=Trapdoor Springfield;Tarpley carbine;Winchester Model 1885
+Repeater|Americas|Colt Lightning Carbine;Colt model 1839 carbine;Colt revolving rifle;Colt ring lever rifles;Evans Repeating Rifle;Henry rifle;M1895 Lee Navy;Marlin Model 1894;Remington–Keene rifle;M1885 Remington–Lee;Smith & Wesson Model 320 Revolving Rifle;Spencer rifle=Spencer repeating rifle;Winchester Hotchkiss;Winchester Model 1890;Winchester Model 1886;Winchester Model 1873;Winchester Model 1876;Winchester Model 1892;Winchester Model 1894;Winchester Model 1895
+Repeater|Europe|Berthier rifle;Carcano=Carcano M1891;Gewehr 1888=Commission rifle;Jarmann M1884;Kropatschek;Krag–Petersson;Krag–Jørgensen;Lebel 1886=Lebel Model 1886;Lee-Metford;Lee-Enfield=Long Lee-Enfield;Mannlicher M1886;Mannlicher M1888;Mannlicher M1890 carbine;Mannlicher M1895;Gewehr 98=Mauser 1898;Mosin–Nagant=Mosin–Nagant M1891;Schmidt–Rubin rifles;Vetterli rifle
+Repeater|Japan|Type 30 rifle=Arisaka Type 30;Murata rifle
+Hand cannon|Multiple regions|Hand cannon;Handgonne;Tannenberg handgonne;Loshult gun;Hook gun;Wuwei bronze cannon;Xanadu gun
+Matchlock|Multiple regions|Matchlock gun;Matchlock musket;Matchlock arquebus;Matchlock pistol;Musketoon;Wall gun=Jingal;Heavy arquebus
+Matchlock|Asia|Toradar;Jezail matchlock;Japanese bajō-zutsu;Kakae-zutsu;Japanese teppō;Chinese bird gun=Niaochong
+Musket|Multiple regions|Smoothbore musket;Flintlock musket;Percussion musket;Wheellock gun;Snaphaunce gun;Miquelet gun;Doglock musket;Fusil;Dragon blunderbuss;Flintlock gun;Percussion carbine;Flintlock carbine
+Musket|Europe|Land Pattern long land musket;Short Land Pattern musket;India Pattern musket;New Land Pattern musket;Pattern 1842 musket;Pattern 1839 musket;Pattern 1777 musket;French Model 1728 musket;French Model 1763 musket;French Model 1822 musket;Prussian Model 1809 musket;Russian Model 1808 musket;French Model 1842 musket;Swedish Model 1747 musket
+Musket|Americas|Springfield Model 1812 musket;Model 1822 musket;Springfield Model 1835;Springfield Model 1840 flintlock musket;Springfield Model 1847 musketoon;North West trade gun;Fusil de chasse
+Musket|Africa|Kabyle musket;North African moukhala;Dane gun
+Musket|Asia|Jezail;Ottoman tüfek;Camel gun
+Rifle|Multiple regions|Rifle;Wheellock rifle;Flintlock rifle;Miquelet rifle;Percussion rifle;Rifled musket;Minié rifle;Target rifle;Air rifle;Double rifle;Elephant gun
+Rifle|Europe|Jäger rifle;Girardoni air rifle;Baker cavalry carbine;Pattern 1851 Minié rifle;Pattern 1856 short rifle;Pattern 1858 naval rifle;Pattern 1860 short rifle;French carabine à tige;Thouvenin rifle;Swiss Federal rifle 1851;Volunteer rifle
+Rifle|Americas|Long rifle=Kentucky rifle=Pennsylvania rifle;Percussion longrifle;Hawken rifle;Plains rifle;Colt Special Model 1861;Cook and Brother rifle;Cook and Brother carbine;Dickson Nelson rifle;Tyler Texas rifle;Mendenhall Jones and Gardner rifle;Kerr rifle
+Breechloader|Europe|Kammerlader;Snider–Enfield;Martini–Enfield;Martini-Enfield artillery carbine Mk I;Martini–Metford;Peabody–Martini;Tabatière rifle;Krnka rifle;Albini–Braendlin rifle;Comblain rifle;Wänzl rifle;Bavarian Werder rifle;Spanish Remington rolling block;Danish Remington M1867;Mylonas rifle;Milbank–Amsler;Lindner rifle
+Breechloader|Americas|Sharps-Borchardt rifle;Peabody rifle;Hall carbine;Hall–North carbine;Starr carbine;Remington M1865 split breech carbine;Greene rifle;Greene carbine;Morse carbine;Gwyn and Campbell carbine;Cosmopolitan carbine;Sharps Model 1859;Sharps Model 1863;Sharps Model 1874;Springfield Model 1884;Springfield Model 1888;Remington Hepburn;Stevens Favorite;Remington No. 1 rolling block
+Repeater|Europe|Mauser Model 1871/84;Belgian Mauser 1889;Ottoman Mauser 1890;Argentine Mauser 1891;Spanish Mauser 1893;Chilean Mauser 1895;Swedish Mauser 1896;Mannlicher M1885;Mannlicher M1888/90;Schmidt–Rubin 1889;Lee-Speed rifle;Lee–Enfield cavalry carbine;French Berthier 1890 carbine;French Berthier 1892 artillery carbine;Portuguese Kropatschek 1886;Danish Krag 1889;Norwegian Krag 1894;Beaumont–Vitali rifle;Vetterli–Vitali M1870/87;Schulhof rifle
+Repeater|East Asia|Murata Type 22;Hanyang 88
+Repeater|Americas|US Krag Model 1892;US Krag Model 1896;US Krag Model 1898;Winchester Model 1866;Winchester Model 1886 carbine;Marlin Model 1881;Marlin Model 1889;Marlin Model 1893;Marlin Model 1895;Savage Model 1895;Savage Model 1899;Whitney–Kennedy rifle;Colt–Burgess rifle;Colt Model 1855 revolving rifle;Volcanic rifle;Spencer carbine
+Shotgun|Multiple regions|Shotgun;Double-barreled shotgun;Double-barreled flintlock shotgun;Percussion shotgun;Fowling piece;Sawed-off shotgun
+Shotgun|Americas|Burgess folding shotgun;Remington Model 1889 shotgun;Remington Model 1894 shotgun;Colt Model 1883 shotgun;Marlin Model 1898 shotgun
+Pistol|Multiple regions|Pistol;Wheellock pistol;Flintlock pistol;Miquelet pistol;Snaphaunce pistol;Percussion pistol;Duelling pistol;Horse pistol;Pocket pistol;Queen Anne pistol;Boxlock pistol;Flintlock duelling pistol;Percussion target pistol;Pepperbox=Pepper-box;Double-barrelled pistol;Highland flintlock pistol;Flintlock holster pistol;Howdah pistol;Lorenzoni pistol
+Pistol|Americas|Philadelphia Deringer;Volcanic pistol;Sharps derringer;Remington Elliott pistol;US Model 1816 pistol;US Model 1819 pistol;US Model 1836 pistol;US Model 1842 pistol;US Model 1855 pistol carbine;US Model 1871 Army pistol
+Revolver|Americas|Colt 1849 Pocket;Colt 1862 Police;Colt 1862 Pocket Navy;Colt 1889 Navy;Colt 1894 Army;Colt 1895 Navy;Colt 1896 Army;Colt 1898 Army;Colt New Service;Remington Model 1861;Remington Model 1863;Remington 1888;Smith & Wesson Russian Model;Smith & Wesson New Model No. 3;Merwin Hulbert revolver;Starr Model 1858;Starr Model 1863;Spiller & Burr revolver;Griswold & Gunnison revolver;Leech & Rigdon revolver;Dance revolver;Rogers & Spencer revolver;Whitney Navy revolver;Pettengill revolver;Butterfield revolver;Freeman revolver;Allen and Wheelock revolver
+Revolver|Europe|Adams revolver;Adams Mk III;Webley Mk I;Webley Mk II;Webley Mk III;Webley Mk IV (1899);Webley RIC;Pryse revolver;Montenegrin Gasser;Reichsrevolver M1883;Nagant M1878;Nagant M1887;Nagant M1893;Lefaucheux pinfire revolver;Galand revolver;LeMat pinfire revolver;Revolver d'ordonnance 1874;Bodeo Type A
+Self-loading pistol|Europe|Schönberger–Laumann pistol;Bergmann 1894;Bergmann 1897;Mannlicher 1896;Roth–Theodorovic pistol;Browning Model 1899;Charola-Anitua pistol
+Combination|Multiple regions|Pistol sword;Gun axe;Gun shield;Dagger pistol;Sword and wheellock pistol;Gun spear;Boar spear with wheellock pistol;Katar pistol;Combination mace and pistol;Axe and wheellock pistol
+Volley gun|Multiple regions|Volley gun;Organ gun;Nock gun;Billinghurst–Requa Battery;Vandenburgh volley gun;Williams gun;Montigny mitrailleuse;Reffye mitrailleuse;Gardner gun;Hotchkiss revolving cannon;Palmcrantz gun;Bailey machine gun
+Machine gun|Multiple regions|Hotchkiss M1897;Maxim Model 1894;Maxim–Nordenfelt automatic cannon
+Cannon|Multiple regions|Cannon;Field gun;Siege gun;Naval gun;Swivel gun;Breech-loading swivel gun;Bombard;Culverin;Demi-culverin;Demi-cannon;Cannon royal;Cannon perier;Saker;Falconet;Falcon cannon;Minion cannon;Serpentine cannon;Basilisk cannon;Robinet cannon;Pedrero;Carronade;Shell gun;Mountain gun;Rifled muzzle-loader;Rifled breech-loader;Quick-firing gun;Revolving cannon;Coastal gun;Railway gun;Camel swivel gun=Zamburak;Leather cannon
+Cannon|East Asia|Hongyipao;Folangji;Tiger crouching cannon;General cannon;Chongtong;Cheonja chongtong;Jija chongtong;Hyeonja chongtong;Hwangja chongtong;Breech-loading bulanggi;Ishibiya;Type 31 75 mm field gun;Type 31 75 mm mountain gun
+Cannon|South and Southeast Asia|Lantaka;Lela cannon;Cetbang;Meriam;Malik-i-Maidan;Jaivana cannon;Jahan Kosha cannon
+Cannon|Europe and West Asia|Dardanelles gun=Great Turkish bombard;Basilica bombard;Mons Meg;Dulle Griet;Pumhart von Steyr;Faule Mette;Faule Grete;Tsar Cannon;Swedish regimental gun;Gribeauval 4-pounder;Gribeauval 8-pounder;Gribeauval 12-pounder;Year XI 6-pounder;British 6-pounder field gun;British 9-pounder field gun;British 12-pounder field gun;British 18-pounder long gun;British 24-pounder long gun;British 32-pounder long gun;French 36-pounder long gun;Paixhans gun;Canon obusier de 12;La Hitte system gun;Armstrong RBL 6-pounder;Armstrong RBL 9-pounder;Armstrong RBL 12-pounder;Armstrong RBL 20-pounder;Armstrong RBL 40-pounder;Armstrong RBL 110-pounder;RML 7-pounder mountain gun;RML 9-pounder 8 cwt;RML 16-pounder;RML 12.5-inch 38-ton gun;RML 17.72-inch 100-ton gun;BL 12-pounder 7 cwt;BL 15-pounder;QF 12-pounder 12 cwt;QF 3-pounder Hotchkiss;QF 6-pounder Hotchkiss;QF 4.7-inch gun;QF 6-inch naval gun;Krupp C/61;Krupp C/64;Krupp C/67;7.7 cm FK 96;9 cm C/73;8 cm FK M 75;Krupp 75 mm mountain gun;Canon de 80 modèle 1877;Canon de 90 modèle 1877;Canon de 120 long modèle 1878;Canon de 155 long modèle 1877;Canon de 75 modèle 1897=French 75;Russian 87 mm field gun M1877;Canet 152 mm gun;Creusot Long Tom;Blakely rifle;Whitworth 12-pounder
+Cannon|Americas|Model 1841 6-pounder;Model 1841 12-pounder field gun;Model 1857 12-pounder Napoleon;3-inch ordnance rifle;10-pounder Parrott rifle;20-pounder Parrott rifle;30-pounder Parrott rifle;100-pounder Parrott rifle;200-pounder Parrott rifle;300-pounder Parrott rifle;James rifle;Wiard rifle;Brooke rifle;Dahlgren gun;Rodman gun;Columbiad;Woodruff gun;Swamp Angel;Dynamite gun;Sims–Dudley dynamite gun;Zalinski dynamite gun;3.2-inch gun M1885
+Howitzer|Multiple regions|Howitzer;Mountain howitzer;Siege howitzer;Field howitzer;Boat howitzer
+Howitzer|Europe|Unicorn howitzer=Licorne;Gribeauval 6-inch howitzer;British 5.5-inch howitzer;BL 5-inch howitzer;Canon de 120 court modèle 1890;Obusier de 155 mm court modèle 1881;10.5 cm leFH 98;15 cm sFH 93
+Howitzer|Americas|Dahlgren boat howitzer;M1841 12-pounder howitzer;M1841 12-pounder mountain howitzer;M1841 24-pounder howitzer;M1841 32-pounder howitzer;M1841 8-inch siege howitzer
+Mortar|Multiple regions|Mortar;Siege mortar;Coehorn mortar;Sea mortar;Stone mortar
+Mortar|Europe|Mallet's mortar;Monster mortar;Gribeauval 12-inch mortar;10-inch British sea mortar;13-inch British sea mortar;Mortier de 220 mm modèle 1880
+Mortar|Americas|M1861 8-inch siege mortar;M1861 10-inch siege mortar;M1861 13-inch seacoast mortar;Dictator mortar;12-inch coast defense mortar M1890
+Field obstacle|Multiple regions|Caltrop;Cheval de frise;Spiked stake;Abatis;Palisade stake;Pitfall;Punji stake;Spiked log;Lilia pit;Stimulus spike
+Spear|Oceania|Koikoi;Tararua
+Spear|Japan|Magari yari;Fukuro yari
+Polearm|Japan|Tsukushi naginata
+Combination|Japan|Yumi-yari=Bowspear
+Javelin|Japan|Nage-yari=Te-yari
+Breechloader|Americas|Robinson carbine

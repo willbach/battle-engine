@@ -1,0 +1,121 @@
+[
+  {
+    "name": "The Green Vale",
+    "scale": 1,
+    "hills": [],
+    "objective": [
+      0,
+      -10
+    ]
+  },
+  {
+    "name": "Twin Ridges",
+    "scale": 0.6,
+    "hills": [
+      [
+        -65,
+        0,
+        16,
+        32
+      ],
+      [
+        65,
+        0,
+        16,
+        32
+      ]
+    ],
+    "objective": [
+      0,
+      15
+    ]
+  },
+  {
+    "name": "Highland Crossing",
+    "scale": 1.5,
+    "hills": [
+      [
+        0,
+        0,
+        20,
+        42
+      ],
+      [
+        -100,
+        -90,
+        9,
+        30
+      ],
+      [
+        100,
+        90,
+        9,
+        30
+      ]
+    ],
+    "objective": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "Wooded Approach",
+    "scale": 0.7,
+    "hills": [
+      [
+        -80,
+        0,
+        10,
+        28
+      ],
+      [
+        80,
+        0,
+        10,
+        28
+      ]
+    ],
+    "objective": [
+      0,
+      25
+    ]
+  },
+  {
+    "name": "Open Flanks",
+    "scale": 0.35,
+    "hills": [
+      [
+        0,
+        0,
+        5,
+        24
+      ]
+    ],
+    "objective": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "Ridge Passage",
+    "scale": 0.5,
+    "hills": [
+      [
+        -55,
+        0,
+        24,
+        25
+      ],
+      [
+        55,
+        0,
+        24,
+        25
+      ]
+    ],
+    "objective": [
+      0,
+      -25
+    ]
+  }
+]

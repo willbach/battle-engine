@@ -2,11 +2,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 export async function publishFields(src, out) {
   let list = {};
-  try {
-    list = JSON.parse(await readFile(src + "/index.json", "utf8"));
-  } catch (e) {
-    if (e.code !== "ENOENT") throw e;
-  }
+  if (src)
+    try {
+      list = JSON.parse(await readFile(src + "/index.json", "utf8"));
+    } catch (e) {
+      if (e.code !== "ENOENT") throw e;
+    }
   const dest = out + "/specs/";
   await mkdir(dest, { recursive: true });
   async function copy(file, digest) {

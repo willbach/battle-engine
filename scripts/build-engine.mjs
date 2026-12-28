@@ -52,10 +52,13 @@ for (const f of [
   "README.md",
 ])
   await copyFile("packages/browser/" + f, outDir + "/" + f);
-const atlasPath = resolve(
-  process.env.BATTLE_ATLAS || "../atlas",
+const atlas = process.env.BATTLE_ATLAS
+  ? resolve(process.env.BATTLE_ATLAS)
+  : null;
+const compact = await publishFields(
+  atlas && resolve(atlas, "fieldwork/specs"),
+  outDir,
 );
-const compact = await publishFields(atlasPath + "/fieldwork/specs", outDir);
 if (!compact.agincourt)
   await copyFile("content/agincourt.json", outDir + "/agincourt.json");
 for (const suffix of ["", "-4000", "-10000", "-25000", "-32000"]) {
@@ -85,46 +88,48 @@ for (const name of ["view3d.js", "landscape.js", "siege3d.js"])
 await cp("packages/browser/land", outDir + "/land", { recursive: true });
 
 // Atlas terrain is optional for standalone engine builds.
-const atlas = resolve(
-  process.env.BATTLE_ATLAS || "../atlas",
-);
 const sites = [];
-try {
-  await copyFile(atlas + "/fieldwork/urban.json", outDir + "/urban.json");
-} catch (e) {
-  if (e.code !== "ENOENT") throw e;
+if (!atlas) {
   await writeFile(outDir + "/urban.json", "{}");
-}
-let reports = {};
-try {
-  reports = JSON.parse(
-    await readFile(atlas + "/fieldwork/landscapes.json", "utf8"),
-  );
-} catch (e) {
-  if (e.code !== "ENOENT") throw e;
-}
-await writeFile(outDir + "/landscapes.json", JSON.stringify(reports));
-try {
-  const files = new Set(await readdir(atlas + "/fieldwork/relief"));
-  const catalog = JSON.parse(
-    await readFile(atlas + "/europe/battles.json", "utf8"),
-  );
-  for (const { id, name, date, domain } of catalog.battles) {
-    if ((domain === "Land" && files.has(id + ".json")) || compact[id])
-      sites.push({ id, name, date, domain });
+  await writeFile(outDir + "/landscapes.json", "{}");
+} else {
+  try {
+    await copyFile(atlas + "/fieldwork/urban.json", outDir + "/urban.json");
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+    await writeFile(outDir + "/urban.json", "{}");
   }
-  await cp(atlas + "/fieldwork/relief", outDir + "/relief", {
-    filter: (path) =>
-      !Object.hasOwn(
-        compact,
-        path
-          .split("/")
-          .pop()
-          .replace(/\.json$/, ""),
-      ),
-    recursive: true,
-  });
-} catch (error) {
-  if (error.code !== "ENOENT") throw error;
+  let reports = {};
+  try {
+    reports = JSON.parse(
+      await readFile(atlas + "/fieldwork/landscapes.json", "utf8"),
+    );
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+  }
+  await writeFile(outDir + "/landscapes.json", JSON.stringify(reports));
+  try {
+    const files = new Set(await readdir(atlas + "/fieldwork/relief"));
+    const catalog = JSON.parse(
+      await readFile(atlas + "/europe/battles.json", "utf8"),
+    );
+    for (const { id, name, date, domain } of catalog.battles) {
+      if ((domain === "Land" && files.has(id + ".json")) || compact[id])
+        sites.push({ id, name, date, domain });
+    }
+    await cp(atlas + "/fieldwork/relief", outDir + "/relief", {
+      filter: (path) =>
+        !Object.hasOwn(
+          compact,
+          path
+            .split("/")
+            .pop()
+            .replace(/\.json$/, ""),
+        ),
+      recursive: true,
+    });
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
 }
 await writeFile(outDir + "/sites.json", JSON.stringify(sites));

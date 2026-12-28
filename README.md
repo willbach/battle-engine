@@ -1,126 +1,77 @@
-# Fieldwork
+# Fieldwork · Browser battle engine
 
-A browser battle engine with a Rust/WASM simulation and a Three.js renderer. The current build supports infantry, cavalry, archers, crossbowmen, gunmen, artillery, and catapults.
+Command an army or watch two AI commanders fight at **Agincourt**. A Rust simulation runs in a Web Worker through WebAssembly. Three.js draws the battle in 3D. A 2D map gives you a view of the whole field.
 
-Combat includes soldier collision avoidance, melee, charges, armor, ranged volleys, friendly fire, morale, routing, rallying, and battle results. The default mixed armies have 768 troops each. The March test uses the selected soldier capacity.
+## Play the demo
 
-The combat design uses Shogun 2 as a reference. Its balance values and formulas are original to this prototype. See `docs/combat-design.md` for the references and rules.
-
-Use **Capacity** to select 2,000, 4,000, 10,000, or 25,000 soldier slots. Changing capacity resets the field. Each weapon type has militia, regular, and elite versions. Shield size remains a separate choice. The default size is 2,000. See the [seven-update report](docs/seven-updates-2026-09-15/README.md) for measured limits.
-
-## Use the standalone engine
-
-The original Fieldwork code uses the [MIT license](LICENSE). See [dependency notices](THIRD_PARTY_NOTICES.txt) for third-party components. The project can run locally without a package registry release.
-
-Run `npm run build` and then `npm run preview`. Open the printed address for the full game. Open `/engine/` on the same server for the standalone 2D monitor. Copy `dist/engine/` into another static site to use the simulation without Three.js. See the [browser API](packages/browser/README.md) and [engine comparison and benchmark](docs/browser-engine.md).
-
-## Agincourt
-
-Open `/engine/agincourt.html` on the preview server. Choose England or France. Drag to orbit and scroll to zoom. Select a group and use **View group** for a close view. Use **Export** and **Load JSON** for custom scenarios. Each dot represents one soldier. See the [scenario notes](packages/browser/README.md#agincourt) for data sources, controls and limits.
-
-## Inspect unit animations
-
-Open `/drill.html` to play or scrub a drill. Select a formation and press **View ranks** in the main game. The [motion inventory](docs/unit-animations.md) lists the implemented movements, visual limits and proposed animations.
-
-## Start a battle
-
-Choose Spearmen, Pikemen, Swordsmen, Axemen, or Two-handed Axemen in the deployment menu. The original mounted and ranged types remain available. Use **Formation density** to choose Loose, Standard, or Close spacing. The unit panel shows equipment bonuses and formation readiness. See [equipment and formation rules](docs/equipment-and-formations.md).
-
-Select a unit card. Use the type selector and **Set type** to change that formation during deployment. Click **Start battle** to fight the enemy AI. Right-click an enemy to attack it. Use **Auto battle** to make both armies fight while you inspect the simulation.
-
-Select **Walk** to preserve stamina or **Run** to move faster. Running uses stamina. Standing still restores it slowly. Exhausted units switch to walking.
-
-Hold infantry to brace against frontal cavalry charges. Give cavalry room to build speed. Keep a clear lane for gunmen. Select a ranged unit to see its range circle. Cannon shots use a low arc. Catapults use a higher, slower arc.
-
-Use **Weather** to combine rain, wind, fog, and snow at Light, Medium, or Heavy levels. The panel shows active penalties. See [weather rules](docs/weather.md).
-
-## Run locally
-
-Requirements: Node.js 22 or later, npm, and Rust with the `wasm32-unknown-unknown` target.
+Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Battle Atlas checkout.
 
 ```sh
+git clone https://github.com/willbach/battle-engine.git
+cd battle-engine
 npm ci
-# Use this command if you need a repository-local Rust installation:
-npm run setup:rust
-npm run build:wasm
-npm run dev
+npm run demo
 ```
 
-Open http://127.0.0.1:5173. Use http://127.0.0.1:5173/?webgl to force the WebGL 2 backend.
+The first build opens [Agincourt in 3D](http://127.0.0.1:4173/engine/agincourt.html). If the browser stays closed, open the address in the terminal and append `/engine/agincourt.html`. Use the [2D map](http://127.0.0.1:4173/engine/agincourt.html?flat=1) on slower devices. Stop the server with Ctrl+C. Run `npm run preview` to serve the same build again.
 
-The setup script installs Rust under `.tools/`. It does not change shell startup files. If you use an existing Rust installation, run `rustup target add wasm32-unknown-unknown` instead. Rebuild WASM after a Rust source or unit-definition change. Vite updates TypeScript and CSS during development.
+### Your first battle
 
-## Controls
+Choose **Watch battle** to let both armies fight. Select **Follow action** to track the fighting. To give orders yourself, select **Reset**, choose England or France under **Command**, then press **Start**.
 
-| Input                                       | Action                                                            |
-| ------------------------------------------- | ----------------------------------------------------------------- |
-| Click a banner, soldier group, or unit card | Select a formation                                                |
-| Drag with the left button                   | Select formations inside the box                                  |
-| Hold Shift during selection                 | Add or remove formations                                          |
-| Right-click the ground                      | Move selected formations                                          |
-| Right-click an enemy                        | Attack the enemy formation                                        |
-| Drag with the right button                  | Set the destination line, width, and facing                       |
-| Width slider                                | Set the column count for the next order                           |
-| WASD                                        | Pan the camera                                                    |
-| Mouse wheel                                 | Zoom                                                              |
-| Drag with the middle button                 | Orbit the camera                                                  |
-| Space                                       | Pause or resume                                                   |
-| H                                           | Hold position                                                     |
-| Escape                                      | Clear selection                                                   |
-| Advance                                     | Move selected formations forward; select all if none are selected |
-| Start battle                                | Begin combat against the enemy AI                                 |
-| Auto battle                                 | Start combat with tactical AI on both sides               |
-| Fire at will                                | Enable or disable automatic ranged targets                        |
-| Rally                                       | Rally troops near the command banner when the area is clear       |
-| March test                                  | Reset the field and move infantry at the selected capacity  |
-| Reset field                                 | Restore the starting positions and normal speed                   |
+| Army | Demo strength | Try this |
+| --- | ---: | --- |
+| England | 7,050 | Hold the line behind the stakes. Keep clear firing lanes for your longbows. |
+| France | 14,500 | Move infantry toward the objective. Keep mounted troops clear of stakes and avoid crowding the approach. |
 
-Click the battlefield to give it keyboard focus. A hidden browser tab pauses the simulation. Use a speed button to resume.
+France must hold the objective alone for 10 consecutive seconds within 150 seconds of simulation time. The troop counts and deployments are scenario estimates. The demo uses modern [IGN elevation samples](https://geoservices.ign.fr/rgealti) and schematic woodland, mud and defenses.
 
-## Checks
+| Control | Action |
+| --- | --- |
+| Select a group, then **Move** or **Attack** | Click a destination or target on the field. Orders can take time to arrive. |
+| **View group** / **Overview** | Inspect a formation or return to the whole field. |
+| W A S D or arrow keys | Pan. Hold Shift to move faster. |
+| Q / E, R / F, Z / X | Orbit, tilt and zoom. The wheel also zooms. |
+| **Pause** / **Resume** | Stop or continue the simulation. |
 
-```sh
-npm run build
-npm test
-npx playwright install chromium
-npm run test:browser
-```
+## Other ways to run Fieldwork
 
-`npm test` rebuilds WASM. It checks the native Rust core and the compiled WASM interface. Browser tests check both backend paths, deployment changes, orders, pause, hold, reset, formation width, attacks, casualties, and ammunition display. Playwright saves screenshots under `test-results/`.
+After a build, open these paths on the preview server.
 
-The production app is written to `dist/`. Serve that directory over HTTP. Use HTTPS for a remote WebGPU deployment. No server API, database, authentication service, or shared memory is required. Fonts ship with the app.
+| Path | View |
+| --- | --- |
+| `/` | Mixed armies. Change formations, weather and equipment before starting. |
+| `/drill.html` | Inspect individual movement and attack animations. |
+| `/engine/` | A small Canvas example that drives the simulation directly. |
+| `/engine/agincourt.html` | The playable scenario, random terrain and JSON import/export. |
 
-## Layout
+## Make a scenario
 
-- `crates/battle-core`: simulation, route search, and native tests.
-- `crates/battle-wasm`: versioned exports and snapshot storage.
-- `packages/protocol`: worker commands and snapshot constants.
-- `apps/web/src`: field rendering, input, interface, and worker.
-- `tests`: WASM integration tests and browser tests.
-- `docs`: architecture, measurements, and next stages.
+Use **Export** in the demo. Edit the JSON and use **Load JSON** to try it. Start with one change, such as a group's ammunition. The [bundled scenario](content/agincourt.json) includes the armies, formations, signals, height grid, terrain and victory conditions.
 
-## Current limits
+To embed a battle in a site, copy the built `dist/engine/` directory and follow the [browser API guide](packages/browser/README.md). Serve the files over localhost or HTTPS. Keep the worker, WebAssembly modules and assets on the same origin. Opening HTML directly from disk will block the worker.
 
-- The models are simple procedural assets. There is no skeletal animation or synchronized duel system.
-- The local collision solver can show brief compression and jitter in dense fighting. It is not a full crowd planner.
-- Unit balance is an initial playable model. It is not an exact copy of Shogun 2.
-- The enemy AI uses flanks, reserves, formation density, retreat rules, and objective allocation. Held pike lines and severe weather need further balance work. See [current completion checks](docs/completion-checklist.md) and [earlier AI evaluation](docs/ai-iteration-2.md).
-- Destructible buildings, siege walls, campaign systems, and multiplayer are not included.
-- Same-build deterministic replay is tested. Cross-platform lockstep is not guaranteed.
-- Desktop mouse and keyboard are the main controls. Browser test coverage is recorded in [completion checks](docs/completion-checklist.md). Touch controls are not included.
+## Development
 
-See `docs/combat-design.md`, `docs/architecture.md`, and `docs/performance.md` for the rules and verification results.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the sandbox with live reload at http://127.0.0.1:5173. |
+| `npm run build` | Type-check the project and build the static site in `dist/`. |
+| `npm test` | Test the bundled simulation and equipment catalogs in Node. |
+| `npx playwright install chromium` | Install the browser for the smoke test once. |
+| `npm run test:demo` | Test the built demo in 3D and 2D with external requests blocked. Run the build first. |
 
-## Battle setup and tactics
+The default build uses only repository files and npm dependencies. Set `BATTLE_ATLAS` to a separate Atlas directory only when you intend to include its battlefield data in the output.
 
-Use **Battle setup** to choose either army, a battlefield, difficulty, and objective. Use **Search** to check cover. Use **Ambush / hold fire** to prepare a concealed attack. Queue movement with Shift-right-click. Save formation groups with Ctrl+1–5.
+### Changing the Rust simulation
 
-See [battle rules](docs/tactics.md) and the [balance and performance baseline](docs/balance-report.md). Run `bash scripts/check-balance.sh` to repeat the baseline.
+Use Bash and Rust with the `wasm32-unknown-unknown` target. Run `npm run setup:rust` to install a toolchain under `.tools/`, or add the target to an existing installation with `rustup target add wasm32-unknown-unknown`.
 
-Run `bash scripts/check-ai.sh` for seeded AI battles. Add `--full` for full armies or `--stress` for severe weather.
+- `npm run build:source` compiles all five soldier capacities and rebuilds the site.
+- `npm run test:source` recompiles WebAssembly and runs the Rust and WebAssembly tests.
 
-## Extended battle tools
+Rebuild the modules after changing Rust or the tables embedded by Rust. Commit the updated files under `apps/web/public/` with the source changes.
 
-**Battle tools** contains attack-move, guard, skirmish, group pace, route and cover previews, replay files, saved rosters, army budgets, weather plans, sound, quality settings, interface size, key settings, and the tutorial. **Battle setup** has six maps and seven objectives. See the [game guide](docs/game-guide.md) for rules and limits.
+## Licensing
 
-The [completion checklist](docs/completion-checklist.md) records the implementation and validation for the game-wide improvement pass. Earlier performance and balance documents are dated measurements.
+The original code uses the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for the model, motion, terrain and dependency credits.

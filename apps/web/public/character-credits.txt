@@ -1,0 +1,30 @@
+Character and motion credits
+
+Knight by Dawid2K, https://poly.pizza/m/isC73B8SKq
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Modified for Fieldwork. The model uses a transformed rig, a sampled palette,
+team colors and new animation.
+
+Horse by Quaternius, https://poly.pizza/m/qvTrSG9pZF
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+Modified for Fieldwork with tack, coat variations and sampled animation.
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+BVH conversion by Bruce Hahne. We extracted joint paths from takes
+02_01, 02_03 and 02_07 and adapted them to the game rigs.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/READMEFIRST.txt
+
+Surface maps and lighting from Poly Haven, CC0
+https://polyhaven.com/license
+Sparse Grass and Farm Soil by Amal Kumar
+https://polyhaven.com/a/sparse_grass
+https://polyhaven.com/a/farm_soil
+Brown Leather and Rough Wood by Rob Tuytel
+https://polyhaven.com/a/brown_leather
+https://polyhaven.com/a/rough_wood
+Rough Linen by colormass and Rico Cilliers
+https://polyhaven.com/a/rough_linen
+Meadow 2 by Sergej Majboroda
+https://polyhaven.com/a/meadow_2
+Fieldwork uses downsampled or cropped maps, tinted surfaces and a reduced HDR panorama.

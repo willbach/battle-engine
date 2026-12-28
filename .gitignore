@@ -38,3 +38,16 @@ node_modules/
 releases/
 test-results/
 playwright-report/
+
+# Runtime inputs and the prebuilt simulation shipped with a clone.
+!/content/*.json
+!/content/arsenal/*.json
+!/content/arsenal/types.txt
+!/content/defenses/*.json
+!/content/defenses/types.txt
+!/packages/rigs/*.json
+!/packages/browser/*.json
+!/packages/browser/land/*.webp
+!/packages/browser/land/*.jpg
+!/apps/web/public/battle*.wasm
+!/apps/web/public/character-credits.txt

@@ -615,3 +615,8 @@ cliff_side by James Ray Cock, Jenelle van Heerden, Dario Barresi https://polyhav
 castle_brick_01 by Rob Tuytel https://polyhaven.com/a/castle_brick_01
 
 The 64 tree views are original AI-generated illustrations.
+
+Agincourt demo
+The scenario includes resampled IGN RGE ALTI elevations for a 1,200 m square.
+Source: https://geoservices.ign.fr/rgealti
+The historical land cover and deployments are schematic.

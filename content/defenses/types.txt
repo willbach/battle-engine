@@ -1,0 +1,200 @@
+# slot|region|construction|coverage % within zone or shield frontal interception %|burden|types separated by ; and aliases after =
+body|General|none|0|0|Unarmored=No armor
+body|General|cloth|72|2|Padded vest;Quilted tunic;Layered linen armor
+body|General|hide|76|3|Rawhide cuirass;Hardened leather cuirass;Leather jerkin
+body|General|bronze|81|7|Bronze breastplate and backplate
+body|General|iron|86|8|Iron cuirass
+body|General|scale|90|8|Iron scale armor;Bronze scale corselet
+body|General|lamellar|88|7|Laced iron lamellar
+body|General|mail|84|6|Butted mail;Mail shirt
+body|General|riveted|95|8|Riveted mail;Alternating solid and riveted mail
+body|General|plates|90|8|Coat of plates
+body|General|steel|86|8|Steel cuirass
+body|Ancient Near East|scale|92|8|Egyptian bronze scale cuirass;Assyrian scale coat;Urartian scale armor;Achaemenid scale shirt;Neo-Babylonian scale armor
+body|Ancient Near East|hide|85|4|Egyptian leather scale vest;Assyrian leather scale coat
+body|Mediterranean|bronze|95|10|Dendra panoply
+body|Mediterranean|bronze|82|7|Bell cuirass;Muscle cuirass=Anatomical cuirass;Samnite triple-disc cuirass;Kardiophylax;Apulian cuirass
+body|Mediterranean|cloth|82|4|Linothorax=Linen corselet;Spolas
+body|Mediterranean|riveted|91|7|Lorica hamata;Celtic mail corselet
+body|Mediterranean|scale|86|7|Lorica squamata;Lorica plumata
+body|Mediterranean|iron|85|8|Lorica segmentata;Kalkriese segmentata;Corbridge segmentata;Newstead segmentata
+body|Mediterranean|bronze|40|3|Roman pectorale
+body|Byzantium|lamellar|90|8|Klivanion=Klibanion
+body|Byzantium|cloth|88|4|Kavadion;Epilorikion
+body|Byzantium|riveted|94|8|Lorikion of mail
+body|Europe|cloth|95|5|Gambeson;Aketon;Padded jack;Jack of canvas;Pourpoint;Quilted arming doublet
+body|Europe|hide|79|3|Cuir bouilli torso defense;Buff coat;Elk-hide cavalry coat
+body|Europe|riveted|98|9|Hauberk;Norman mail hauberk;Mail byrnie;Viking mail shirt
+body|Europe|riveted|83|6|Haubergeon;Mail standard and shirt
+body|Europe|plates|91|7|Brigandine;Jack of plates;Visby coat of plates;Corazzina;Plated doublet;Splinted cuirass
+body|Europe|steel|96|9|Milanese harness;Gothic plate harness;Maximilian armor;Greenwich field armor;Almain rivet;White armor;Field harness;Fluted plate armor;Black-and-white armor
+body|Europe|steel|61|5|Breastplate;Globose breastplate;Kastenbrust;Peascod breastplate;Plackart
+body|Europe|steel|90|8|Half armor;Three-quarter cuirassier armor;Pikeman’s corselet;Landsknecht corselet;Anima cuirass;Cuirassier cuirass;Carabinier cuirass;Napoleonic cuirass
+body|Europe|proof|83|11|Shot-proof cuirass;Pistol-proof breastplate;Musket-proof breastplate;Siege breastplate;Sapper cuirass
+body|Europe|iron|92|10|Boiler plate siege armor
+body|West and Central Asia|scale|89|8|Scythian scale armor;Sarmatian scale cuirass;Parthian cataphract scales;Sasanian scale armor
+body|West and Central Asia|lamellar|93|9|Avar lamellar armor;Turkic lamellar cuirass;Mongol iron lamellar;Timurid lamellar;Persian lamellar
+body|West and Central Asia|hide|88|5|Mongol hardened leather armor;Steppe rawhide lamellar
+body|West and Central Asia|riveted|92|8|Zereh=Zirah;Dirʿ;Ottoman mail shirt;Circassian mail coat;Georgian mail shirt;Mamluk mail hauberk
+body|West and Central Asia|composite|94|10|Krug;Ottoman mail and plate;Persian mail and plate;Bakhterets;Yushman;Kalantar;Mirror armor=Zertsalo
+body|West and Central Asia|steel|76|7|Char-aina=Chahar aina=Four mirrors;Persian steel breastplate
+body|West and Central Asia|cloth|92|5|Kazaghand;Padded qaba;Tegilyay
+body|South Asia|cloth|90|5|Quilted Indian cotton coat;Chilta hazar masha;Padded Rajput coat
+body|South Asia|hide|80|4|Indian hide cuirass;Rhinoceros-hide corselet
+body|South Asia|riveted|96|8|Indian mail coat;Sind mail hauberk
+body|South Asia|composite|96|10|Zirah bagtar;Indian mail and plate shirt;Deccan mail and plate coat;Mughal plated mail
+body|South Asia|steel|84|8|Indian muscle cuirass;Mughal four-mirror cuirass;Wootz steel cuirass
+body|South Asia|plates|90|8|Coat of a thousand nails;Indian brigandine
+body|China|hide|87|5|Lacquered hide lamellar;Rhinoceros hide armor;Warring States leather cuirass
+body|China|lamellar|91|8|Qin lamellar armor;Han iron lamellar;Tang lamellar armor;Chinese iron lamellar;Ming lamellar armor
+body|China|scale|89|8|Fish-scale armor;Han iron scales
+body|China|iron|82|8|Mingguang armor=Bright brilliant armor;Chinese iron breastplate
+body|China|plates|92|8|Dingjia=Chinese brigandine;Qing armored coat;Ming coat of plates
+body|China|cloth|87|4|Chinese paper armor;Chinese cotton armor;Silk floss armor
+body|Korea|lamellar|92|8|Goguryeo lamellar;Gaya lamellar;Joseon lamellar armor
+body|Korea|iron|81|8|Gaya plate armor=Pangap
+body|Korea|plates|91|8|Dujeonggap;Joseon studded armor
+body|Korea|cloth|92|6|Myeonje baegab=Korean cotton armor
+body|Japan|iron|85|8|Tankō;Yokohagi okegawa dō;Tatehagi okegawa dō;Hotoke dō;Mogami dō;Nuinnobe dō;Kiritsuke kozane dō;Yukinoshita dō;Gomai dō
+body|Japan|lamellar|92|8|Keikō;Ō-yoroi;Dō-maru;Haramaki;Hon kozane dō;Iyozane dō
+body|Japan|lamellar|60|5|Hara-ate;Munē-ate
+body|Japan|mail|88|5|Kusari katabira;Kusari gusoku
+body|Japan|composite|88|6|Tatami gusoku;Kikkō armor;Karuta armor
+body|Japan|steel|86|8|Nanban dō;Tōsei gusoku;Nimai dō;Sendai dō
+body|Japan|proof|82|10|Tameshi gusoku
+body|Himalayas|lamellar|94|9|Tibetan iron lamellar;Bhutanese lamellar
+body|Himalayas|hide|91|5|Tibetan leather lamellar;Bhutanese hide cuirass
+body|Southeast Asia|composite|91|8|Moro mail and plate=Kulang kurassi;Bugis mail and plate
+body|Southeast Asia|mail|87|6|Baju rantai;Philippine brass mail
+body|Southeast Asia|organic|86|4|Dayak rattan cuirass;Moro horn plate armor;Nias bark armor;Toraja horn cuirass;Moro shell armor
+body|Africa|cloth|94|6|Lifidi=Hausa quilted armor;Bornu padded coat;Sudanese quilted jibba;Sokoto cotton armor
+body|Africa|riveted|94|8|Sudanese mail shirt;Sahelian mail hauberk;Sudanese Mahdist mail coat
+body|Africa|hide|81|4|Crocodile-hide cuirass;Sudanese leather cuirass;Ethiopian hide corselet
+body|Africa|iron|83|8|Sudanese iron cuirass
+body|Americas|cloth|88|5|Ichcahuipilli=Mexica cotton armor;Maya quilted cotton armor;Inca padded cotton tunic;Escaupil;Caribbean cotton cuirass
+body|Americas|wood|91|7|Tlingit rod armor;Tlingit slat armor;Haida wooden armor;Iroquoian stick armor;Huron wooden armor;Aleut wooden lamellar
+body|Americas|hide|86|5|Tlingit hide shirt;Plains hide cuirass;Comanche hide armor;Apache leather armor;Spanish colonial cuera;Patagonian layered hide armor
+body|Americas|organic|87|5|Inuit walrus ivory lamellar;Yupik bone armor;Chukchi bone lamellar
+body|Americas|iron|72|9|American Civil War body armor;Union iron breastplate;Potts patent body armor
+body|Americas|cloth|71|4|Zeglen silk vest
+body|Oceania|organic|94|6|Kiribati coconut fiber armor=Coir armor;Highland New Guinea cane cuirass;Papuan rattan armor;Nauruan coir cuirass
+body|Oceania|wood|83|7|Papuan wooden breastplate
+body|Australia|iron|90|12|Kelly gang armor=Ned Kelly armor
+head|Mediterranean|organic|65|1|Boar’s tusk helmet
+head|Mediterranean|bronze|89|2|Corinthian helmet;Illyrian helmet;Chalcidian helmet;Phrygian helmet;Thracian helmet;Apulo-Corinthian helmet
+head|Mediterranean|bronze|66|1|Attic helmet;Boeotian helmet;Pilos helmet;Negau helmet;Kegelhelm;Villanovan helmet;Montefortino helmet;Coolus helmet;Apennine helmet
+head|Mediterranean|iron|79|2|Imperial Gallic helmet;Imperial Italic helmet;Heddernheim helmet;Intercisa helmet;Berkasovo helmet;Late Roman ridge helmet;Weisenau helmet;Celtic iron helmet;Agen helmet;Port helmet
+head|Europe|iron|78|2|Spangenhelm;Vendel helmet;Gjermundbu helmet;Sutton Hoo helmet;Nasal helmet;Spectacle helmet;Benty Grange helmet;Coppergate helmet;Kettle hat=Chapel de fer;Cervelliere;Norman conical helmet
+head|Europe|riveted|77|1|Mail coif;Camail;Bishop’s mantle;Mail hood
+head|Europe|cloth|64|1|Padded coif;Arming cap;Quilted hood
+head|Europe|steel|95|3|Great helm=Heaume;Sugarloaf helm;Visored bascinet;Hounskull bascinet;Great bascinet;Armet;Close helmet;Burgonet with falling buffe;Closed sallet;Savoyard helmet;Cuirassier helmet
+head|Europe|steel|74|2|Sallet;Barbute;Bascinet;Burgonet;Morion;Cabasset;Comb morion;Spanish morion;Lobster-tailed pot=Zischägge;Pot helmet;Pikeman’s pot;Capeline;Secret helmet;Cavalry skullcap
+head|Europe|bronze|61|1|Brass dragoon helmet;French cuirassier helmet
+head|Europe|hide|52|1|Leather Pickelhaube;Tarleton helmet
+head|West and Central Asia|iron|77|2|Spiked helmet;Turban helmet;Kulah khud=Khula khud;Shishak;Mamluk helmet;Persian conical helmet;Mongol segmented helmet;Chichak;Ottoman nasal helmet;Kipchak face-mask helmet
+head|South Asia|steel|75|2|Indian nasal helmet;Sikh helmet;Rajput steel helmet;Mughal helmet
+head|South Asia|mail|69|1|Khud of mail;Indian mail hood
+head|China|iron|77|2|Han lamellar helmet;Ming iron helmet;Qing helmet;Tang helmet
+head|China|bronze|62|1|Shang bronze helmet;Zhou helmet
+head|Japan|iron|75|2|Kabuto;Hoshi kabuto;Suji kabuto;Zunari kabuto;Momonari kabuto;Kawari kabuto;Hineno kabuto;Shiinari kabuto;Nanban kabuto;Shokaku-tsuki kabuto;Mabisashi-tsuki kabuto
+head|Japan|iron|52|1|Jingasa;Hachi-gane;Happuri;Menpō;Sōmen mask;Hanbō
+head|Japan|mail|65|1|Kusari zukin
+head|Himalayas|lamellar|78|2|Tibetan lamellar helmet;Bhutanese helmet
+head|Korea|iron|78|2|Joseon helmet;Gaya helmet
+head|Africa|iron|76|2|Sudanese kulah khud;Sudanese nasal helmet
+head|Africa|hide|62|1|Crocodile-hide helmet
+head|Americas|wood|80|2|Tlingit war helmet;Haida wooden helmet;Mexica jaguar helmet;Mexica eagle helmet
+head|Americas|organic|57|1|Inca cane helmet;Inca padded helmet
+head|Oceania|organic|72|1|Kiribati porcupinefish helmet;Kiribati coir cap;Papuan cane helmet
+head|Australia|iron|90|4|Kelly gang helmet
+limbs|Mediterranean|bronze|46|2|Bronze greaves=Cnemides;Bronze arm guards;Bronze thigh guards;Gladiator greaves
+limbs|Mediterranean|iron|25|1|Manica;Roman iron greaves
+limbs|Europe|cloth|59|2|Padded chausses;Gamboised cuisses;Padded sleeves
+limbs|Europe|riveted|60|3|Mail chausses;Mail sleeves;Mail mittens;Mail voiders;Mail brayette
+limbs|Europe|plates|54|3|Splinted vambraces;Splinted greaves;Brigandine tassets
+limbs|Europe|steel|93|6|Articulated plate arm and leg harness;Gothic limb harness;Milanese limb harness
+limbs|Europe|steel|46|3|Plate arms;Plate legs;Cuisses;Greaves;Vambraces;Rerebraces;Tassets;Almain splints
+limbs|Europe|steel|19|1|Gauntlets;Hourglass gauntlets;Mitten gauntlets;Finger gauntlets;Poleyns;Couters;Spaulders;Pauldrons;Sabatons;Besagews
+limbs|West and Central Asia|steel|32|2|Bazuband;Persian vambraces;Ottoman forearm guards;Persian leg defenses
+limbs|South Asia|steel|33|2|Dastana;Indian gauntlet;Indian arm guards
+limbs|Japan|composite|44|2|Kote;Suneate;Haidate;Sode;Kōgake
+limbs|Japan|composite|89|5|Sangu
+limbs|China|lamellar|51|3|Chinese lamellar arm guards;Chinese lamellar skirt
+limbs|Oceania|organic|56|2|Kiribati coir sleeves;Kiribati coir leggings
+shield|General|wood|21|1|Wooden buckler;Fist shield
+shield|General|wood|52|3|Round wooden shield;Oval wooden shield;Plank shield
+shield|General|wood|75|5|Tower shield;Rectangular shield;Large round shield
+shield|General|organic|57|2|Wicker shield;Rattan shield;Reed shield
+shield|General|hide|48|2|Rawhide shield;Leather shield
+shield|Ancient Near East|organic|77|4|Spara=Persian wicker shield;Assyrian siege shield;Persian gerron
+shield|Ancient Near East|hide|66|3|Egyptian hide shield;Hittite figure-eight shield
+shield|Mediterranean|wood|72|5|Aspis=Hoplon;Boeotian shield;Mycenaean tower shield;Figure-eight shield;Argive shield
+shield|Mediterranean|wood|55|3|Thureos;Macedonian pelta;Roman clipeus;Caetra;Celtic oval shield
+shield|Mediterranean|organic|38|1|Thracian pelte=Pelta
+shield|Mediterranean|wood|81|5|Scutum;Republican oval scutum;Imperial rectangular scutum;Late Roman oval shield;Samnite shield;Gallic shield
+shield|Mediterranean|bronze|53|4|Bronze-faced round shield;Macedonian bronze-faced shield
+shield|Europe|wood|60|3|Viking round shield;Anglo-Saxon round shield;Frankish round shield;Slavic round shield;Heater shield;Heraldic triangular shield;Hungarian shield;Scottish targe=Targe;Norman round shield
+shield|Europe|wood|74|4|Kite shield;Norman kite shield;Hungarian wing shield;Lithuanian pavise;Targone
+shield|Europe|wood|91|7|Pavise=Pavis;Crossbowman’s pavise;Bohemian infantry pavise;Mantlet;Siege shield
+shield|Europe|steel|23|1|Buckler;Steel buckler;Spiked buckler;Lantern shield;Gauntlet shield
+shield|Europe|steel|53|5|Rondache;Rotella;Steel target;Rodela;Pistol shield
+shield|Europe|hide|51|2|Adarga;Irish hide shield
+shield|Europe|bronze|53|3|Yetholm shield;Bronze Age round shield
+shield|West and Central Asia|organic|48|2|Kalkan;Ottoman cane shield;Persian wicker shield with boss
+shield|West and Central Asia|steel|42|3|Persian steel sipar;Ottoman steel shield
+shield|West and Central Asia|hide|50|2|Hide sipar;Turkic leather shield
+shield|South Asia|hide|46|2|Dhal=Dhàl;Rhinoceros-hide dhal;Buffalo-hide dhal;Elephant-hide shield;Nepalese hide shield
+shield|South Asia|steel|43|3|Steel dhal;Rajput steel shield;Sikh steel shield;Mughal steel dhal
+shield|South Asia|organic|53|2|Indian cane shield;Assamese bamboo shield
+shield|Himalayas|organic|50|2|Tibetan phub;Bhutanese cane shield
+shield|China|organic|61|2|Tengpai=Rattan teng pai;Chinese bamboo shield
+shield|China|wood|76|4|Chinese infantry shield;Chinese mantlet
+shield|Korea|wood|65|4|Joseon round shield;Korean rectangular shield
+shield|Japan|wood|87|6|Tate;Tedate
+shield|Southeast Asia|wood|72|4|Kalasag;Kliau=Klebit;Dayak wooden shield;Nias baluse;Ifugao shield;Minangkabau shield
+shield|Southeast Asia|organic|55|2|Acehnese peureusë;Javanese rattan shield;Balinese woven shield
+shield|Southeast Asia|bronze|39|3|Moro brass shield;Acehnese brass shield
+shield|Africa|hide|79|4|Isihlangu=Zulu war shield;Nguni oxhide shield;Maasai shield;Dinka hide shield;Nuer shield;Sudanese hippopotamus-hide shield;Oromo hide shield
+shield|Africa|hide|53|2|Ihubelo;Umbumbuluzo;Ihawu;Ethiopian gasha;Somali gaashaan;Abyssinian hide shield;Beja shield;Tuareg agher;Mandinka hide shield;Shilluk shield
+shield|Africa|organic|70|3|Azande wicker shield;Mangbetu shield;Mongo wicker shield;Kuba wicker shield;Congo basketry shield
+shield|Africa|wood|59|3|Dinka parrying shield;Turkana wooden shield;Kongo wooden shield
+shield|Americas|hide|49|2|Plains buffalo-hide shield;Comanche shield;Lakota shield;Apache shield;Pueblo hide shield;Mapuche hide shield
+shield|Americas|organic|50|2|Chimalli;Maya wicker shield;Inca woven shield;Amazonian basketry shield
+shield|Americas|wood|62|3|Inca wooden shield;Maya wooden shield;Iroquoian shield;Tlingit wooden shield;Mapuche wooden shield
+shield|Australia|wood|22|1|Parrying shield;Mulga parrying shield;Wunda shield
+shield|Australia|wood|54|3|Australian broad shield;Rainforest shield;Gulmarri shield
+shield|Australia|organic|45|1|Bark shield
+shield|Oceania|wood|75|4|Asmat shield;Sepik shield;Mendi shield;Wahgi shield;Solomon Islands wooden shield;New Britain shield
+shield|Oceania|organic|60|2|Solomon Islands wicker shield;Papuan cane shield
+head|Europe|steel|31|1|Gorget;Bevor;Sallet bevor
+head|Japan|composite|65|1|Tatami kabuto
+head|Europe|steel|85|2|Visored sallet;Maximilian armet
+head|Himalayas|lamellar|75|2|Tibetan segmented helmet
+body|Japan|iron|86|8|Gomidō
+shield|Europe|wood|88|6|Standing shield
+shield|Europe|steel|46|4|Embossed steel shield
+shield|Europe|wood|58|3|Small pavise;German targe
+shield|Americas|hide|52|3|Mexican adarga
+shield|South Asia|organic|27|1|Indian horn parrying shield
+body|Japan|composite|78|5|Tatami dō
+mount|Europe|steel|91|10|Full plate barding;German horse armor;Italian horse armor
+mount|Europe|steel|42|5|Half barding;Demi-bard
+mount|Europe|steel|20|2|Shaffron=Chanfron;Crinet;Peytral;Crupper;Flanchards;Saddle steels
+mount|Europe|riveted|82|8|Mail bard;Mail trapper
+mount|Europe|cloth|72|4|Padded horse trapper
+mount|Europe|hide|65|4|Leather bard
+mount|Mediterranean|bronze|22|2|Greek horse frontlet;Greek horse breastguard
+mount|Mediterranean|scale|90|9|Roman scale horse armor;Dura-Europos horse armor
+mount|West and Central Asia|scale|93|10|Parthian horse scales;Sasanian horse armor;Sarmatian scale bard
+mount|West and Central Asia|lamellar|88|9|Mongol lamellar bard;Timurid lamellar bard;Ottoman lamellar bard;Byzantine lamellar bard
+mount|West and Central Asia|composite|87|9|Ottoman mail and plate bard;Persian plated mail horse armor
+mount|South Asia|cloth|84|5|Quilted horse armor;Mughal padded horse caparison
+mount|South Asia|composite|90|10|Indian mail and plate horse armor
+mount|China|lamellar|92|9|Northern Dynasties lamellar horse armor;Tang horse armor
+mount|Korea|lamellar|86|8|Gaya horse armor;Goguryeo horse armor
+mount|Himalayas|hide|72|5|Tibetan leather horse armor
+mount|Himalayas|hide|26|2|Tibetan peytral;Tibetan crinet
+mount|Japan|hide|76|5|Uma yoroi=Japanese horse armor
+mount|Japan|iron|21|2|Bamen
+mount|Africa|cloth|89|6|Hausa quilted horse armor;Bornu cotton horse bard
+mount|Americas|hide|68|4|Plains hide horse armor

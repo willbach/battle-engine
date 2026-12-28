@@ -1,0 +1,23 @@
+{
+ "architecture":{
+   "farmstead":{"structures":[["cottage",-8,0,7,6],["barn",5,-6,10,5]]},
+   "hamlet":{"structures":[["cottage",-12,-8,7,6],["cottage",0,-9,7,6],["barn",13,-8,9,6],["cottage",-10,9,7,6],["cottage",6,9,7,6]]},
+   "marketTown":{"structures":[["church",-11,-14,18,9],["cottage",8,-13,7,6],["cottage",20,-13,7,6],["barn",-18,12,10,6],["cottage",-4,12,7,6],["cottage",8,12,7,6],["cottage",20,12,7,6]]},
+   "garrison":{"structures":[["barracks",-11,-10,16,6],["barracks",11,-10,16,6],["barn",-10,11,10,6],["cottage",9,11,7,6]]}
+ },
+ "vegetation":{
+  "temperate":{"mix":"dense","patches":6,"radius":22,"cover":"f","grass":"meadow"},
+  "pasture":{"mix":"sparse","patches":4,"radius":17,"cover":"o","grass":"pasture"},
+  "wetland":{"mix":"wet","patches":5,"radius":17,"cover":"o","grass":"meadow"},
+  "upland":{"mix":"alpine","patches":7,"radius":20,"cover":"f","grass":"alpine"},
+  "mediterranean":{"mix":"dry","patches":4,"radius":15,"cover":"o","grass":"steppe"},
+  "moor":{"mix":"sparse","patches":0,"radius":0,"cover":"q","grass":"meadow"}
+ },
+ "fortification":{
+   "townWall":{"kind":"battlement","height":6,"material":"stone","thickness":2,"strength":3800,"radius":38,"gate":8,"ring":0},
+   "castle":{"kind":"curtain","height":9,"material":"stone","thickness":2.8,"strength":5600,"radius":32,"gate":6,"ring":0},
+   "stockade":{"kind":"palisade","height":3.4,"material":"timber","thickness":0.45,"strength":700,"radius":30,"gate":6,"ring":0},
+   "trace":{"kind":"rampart","height":5,"material":"earth","thickness":3.8,"strength":4500,"radius":42,"gate":9,"bastion":8,"ring":0},
+   "redoubt":{"kind":"breastwork","height":1.5,"material":"earth","thickness":1.6,"strength":950,"radius":22,"gate":6,"rearOpen":true,"ring":0}
+ }
+}

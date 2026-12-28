@@ -1,0 +1,166 @@
+{
+  "materials": {
+    "timber": { "strength": 55, "protection": 65 },
+    "plaster": { "strength": 42, "protection": 55 },
+    "brick": { "strength": 90, "protection": 80 },
+    "stone": { "strength": 125, "protection": 95 },
+    "earth": { "strength": 85, "protection": 85 },
+    "iron": { "strength": 165, "protection": 98 }
+  },
+  "engines": {
+    "ram": {
+      "name": "Battering ram",
+      "crew": 6,
+      "min": 0,
+      "max": 5,
+      "reload": 3,
+      "speed": 0,
+      "arc": 0,
+      "damage": {
+        "timber": 54,
+        "plaster": 50,
+        "brick": 16,
+        "stone": 5,
+        "earth": 0,
+        "iron": 18
+      }
+    },
+    "ballista": {
+      "name": "Stone ballista",
+      "crew": 4,
+      "min": 12,
+      "max": 170,
+      "reload": 6,
+      "speed": 47,
+      "arc": 0.04,
+      "damage": {
+        "timber": 38,
+        "plaster": 39,
+        "brick": 22,
+        "stone": 12,
+        "earth": 4,
+        "iron": 7
+      }
+    },
+    "onager": {
+      "name": "Onager",
+      "crew": 6,
+      "min": 24,
+      "max": 155,
+      "reload": 9,
+      "speed": 32,
+      "arc": 0.21,
+      "damage": {
+        "timber": 65,
+        "plaster": 68,
+        "brick": 55,
+        "stone": 40,
+        "earth": 12,
+        "iron": 23
+      }
+    },
+    "traction": {
+      "name": "Traction trebuchet",
+      "crew": 10,
+      "min": 18,
+      "max": 135,
+      "reload": 7,
+      "speed": 30,
+      "arc": 0.18,
+      "damage": {
+        "timber": 53,
+        "plaster": 56,
+        "brick": 42,
+        "stone": 28,
+        "earth": 10,
+        "iron": 17
+      }
+    },
+    "trebuchet": {
+      "name": "Counterweight trebuchet",
+      "crew": 8,
+      "min": 45,
+      "max": 280,
+      "reload": 15,
+      "speed": 38,
+      "arc": 0.28,
+      "damage": {
+        "timber": 110,
+        "plaster": 115,
+        "brick": 108,
+        "stone": 95,
+        "earth": 30,
+        "iron": 65
+      }
+    },
+    "bombard": {
+      "name": "Siege bombard",
+      "crew": 6,
+      "min": 22,
+      "max": 250,
+      "reload": 18,
+      "speed": 115,
+      "arc": 0.035,
+      "damage": {
+        "timber": 166,
+        "plaster": 185,
+        "brick": 168,
+        "stone": 146,
+        "earth": 43,
+        "iron": 98
+      }
+    },
+    "cannon": {
+      "name": "Siege cannon",
+      "crew": 5,
+      "min": 10,
+      "max": 320,
+      "reload": 8,
+      "speed": 220,
+      "arc": 0.012,
+      "damage": {
+        "timber": 92,
+        "plaster": 100,
+        "brick": 84,
+        "stone": 74,
+        "earth": 19,
+        "iron": 56
+      }
+    },
+    "mortar": {
+      "name": "Siege mortar",
+      "crew": 4,
+      "min": 30,
+      "max": 210,
+      "reload": 12,
+      "speed": 35,
+      "arc": 0.42,
+      "damage": {
+        "timber": 85,
+        "plaster": 98,
+        "brick": 65,
+        "stone": 43,
+        "earth": 25,
+        "iron": 32
+      }
+    },
+    "firepot": {
+      "name": "Onager with fire pots",
+      "crew": 6,
+      "min": 24,
+      "max": 155,
+      "reload": 9,
+      "speed": 32,
+      "arc": 0.21,
+      "damage": {
+        "timber": 12,
+        "brick": 4,
+        "stone": 2,
+        "plaster": 8,
+        "earth": 1,
+        "iron": 1
+      },
+      "ignition": 36
+    }
+  }
+}

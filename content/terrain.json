@@ -1,0 +1,97 @@
+{
+  "types": [
+    {
+      "id": 0,
+      "name": "Thick forest",
+      "color": "#284d36",
+      "detection": 14,
+      "forest": true,
+      "light": true,
+      "infantry": true,
+      "cavalry": true,
+      "blocked_cavalry": false
+    },
+    {
+      "id": 1,
+      "name": "Medium forest",
+      "color": "#4e7043",
+      "detection": 26,
+      "forest": true,
+      "light": true,
+      "infantry": true,
+      "cavalry": true,
+      "blocked_cavalry": false
+    },
+    {
+      "id": 2,
+      "name": "Brush",
+      "color": "#78854a",
+      "detection": 32,
+      "forest": false,
+      "light": true,
+      "infantry": false,
+      "cavalry": false,
+      "blocked_cavalry": false
+    },
+    {
+      "id": 3,
+      "name": "Tall grass",
+      "color": "#a79c52",
+      "detection": 38,
+      "forest": false,
+      "light": true,
+      "infantry": true,
+      "cavalry": false,
+      "blocked_cavalry": false
+    },
+    {
+      "id": 4,
+      "name": "Medium grass",
+      "color": "#889b55",
+      "detection": 48,
+      "forest": false,
+      "light": true,
+      "infantry": false,
+      "cavalry": false,
+      "blocked_cavalry": false
+    },
+    {
+      "id": 5,
+      "name": "Broken ground",
+      "color": "#8a7563",
+      "detection": 0,
+      "forest": false,
+      "light": false,
+      "infantry": false,
+      "cavalry": false,
+      "blocked_cavalry": true
+    },
+    {
+      "id": 6,
+      "name": "Swamp",
+      "color": "#416b6d",
+      "detection": 0,
+      "forest": false,
+      "light": false,
+      "infantry": false,
+      "cavalry": false,
+      "blocked_cavalry": true
+    }
+  ],
+  "patches": [
+    { "kind": 0, "x": -85, "z": -20, "radius": 20 },
+    { "kind": 0, "x": 85, "z": 20, "radius": 20 },
+    { "kind": 1, "x": 105, "z": -70, "radius": 18 },
+    { "kind": 1, "x": -105, "z": 70, "radius": 18 },
+    { "kind": 2, "x": -10, "z": -105, "radius": 20 },
+    { "kind": 2, "x": 10, "z": 105, "radius": 20 },
+    { "kind": 3, "x": -75, "z": -115, "radius": 20 },
+    { "kind": 3, "x": 75, "z": 115, "radius": 20 },
+    { "kind": 4, "x": 65, "z": -85, "radius": 18 },
+    { "kind": 4, "x": -65, "z": 85, "radius": 18 },
+    { "kind": 5, "x": 60, "z": 65, "radius": 15 },
+    { "kind": 5, "x": -60, "z": -65, "radius": 15 },
+    { "kind": 6, "x": 15, "z": -35, "radius": 16 },
+    { "kind": 6, "x": -15, "z": 35, "radius": 16 }
+  ]
+}
