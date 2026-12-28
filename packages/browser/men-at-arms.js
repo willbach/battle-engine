@@ -222,7 +222,7 @@ export function createFigures(scene) {
     return m;
   }
   const foot = new Step(),
-    rigs = new RigPool(scene, 64),
+    rigs = new RigPool(scene, 64, true),
     capture = new Capture();
   const armies = [0x285979, 0x9d3025].map((c, i) => ({
     foot: part(torso(c, false)),
@@ -886,6 +886,7 @@ export function createFigures(scene) {
       for (const m of meshes) m.count = 0;
     },
     finish() {
+      rigs.finish();
       for (const m of meshes) {
         m.visible = m.count > 0;
         if (!m.visible) continue;

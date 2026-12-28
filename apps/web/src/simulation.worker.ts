@@ -448,6 +448,22 @@ async function start(scenario?: unknown) {
       accumulator -= 1000 / 30;
       tick++;
       steps++;
+      // A large melee can take several refresh intervals per step. Publish
+      // intermediate poses during catch-up. Reserve a buffer for the final
+      // state and keep the original step count and replay order.
+      if (
+        portable &&
+        pool.length > 1 &&
+        accumulator >= 1000 / 30 &&
+        (steps === 2 || steps === 5) &&
+        performance.now() - started > 45
+      ) {
+        publish(steps, performance.now() - started);
+        if (!speed) {
+          accumulator = 0;
+          return;
+        }
+      }
     }
     if (accumulator >= 1000 / 30) {
       dropped += Math.floor(accumulator / (1000 / 30));
@@ -455,6 +471,9 @@ async function start(scenario?: unknown) {
     }
     const simMs = performance.now() - started;
     if (portable && !steps && !dirty) return;
+    publish(steps, simMs);
+  }, 1000 / 30);
+  function publish(steps: number, simMs: number) {
     const buffer = pool.pop();
     if (!buffer) return;
     dirty = false;
@@ -515,7 +534,7 @@ async function start(scenario?: unknown) {
       },
       [buffer],
     );
-  }, 1000 / 30);
+  }
 }
 async function boot() {
   if (CAPACITY_SOLDIERS !== 32000) return start();

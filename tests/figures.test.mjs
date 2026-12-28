@@ -30,6 +30,7 @@ function check(mesh, name, boneCount) {
 test("all close meshes match the baked lighting and skeletons", async (t) => {
   const server = await createServer({
     configFile: false,
+    optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true, hmr: false, watch: null },
   });
   t.after(() => server.close());
@@ -52,4 +53,57 @@ test("all close meshes match the baked lighting and skeletons", async (t) => {
       }
       assert.equal(variants.size, 4);
     }
+});
+
+test("animated instances share geometry and preserve separate poses across reuse", async (t) => {
+  const server = await createServer({
+    configFile: false,
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  });
+  t.after(() => server.close());
+  const { PoseBatches } = await server.ssrLoadModule(
+    "/packages/rigs/instances.ts",
+  );
+  const T = await import("three");
+  const scene = new T.Scene(),
+    material = new T.MeshStandardMaterial(),
+    geometry = new T.BoxGeometry();
+  const batches = new PoseBatches(scene, 3, 1, material);
+  const source = new T.SkinnedMesh(geometry, material);
+  const bone = new T.Bone();
+  source.bind(new T.Skeleton([bone]), new T.Matrix4());
+  for (const height of [1, 2, 3]) {
+    bone.matrixWorld.makeTranslation(0, height, 0);
+    source.matrix.makeTranslation(height, 0, 0);
+    batches.add(source);
+  }
+  batches.finish();
+  assert.equal(scene.children.length, 1);
+  const batch = scene.children[0];
+  assert.equal(batch.count, 3);
+  assert.equal(
+    batch.geometry.attributes.position,
+    geometry.attributes.position,
+  );
+  const shader = {
+    uniforms: {},
+    vertexShader: T.ShaderLib.standard.vertexShader,
+  };
+  batch.material.onBeforeCompile(shader);
+  assert.match(shader.vertexShader, /texelFetch\(poses/);
+  const texture = shader.uniforms.poses.value;
+  for (let i = 0; i < 3; i++) {
+    assert.equal(batch.geometry.attributes.poseRow.getX(i), i);
+    assert.equal(texture.image.data[16 * i + 13], i + 1);
+    assert.equal(batch.instanceMatrix.array[16 * i + 12], i + 1);
+  }
+  batches.reset();
+  batches.finish();
+  assert.equal(batch.visible, false);
+  batches.add(source);
+  batches.finish();
+  assert.equal(batch.count, 1);
+  assert.equal(texture.image.data[13], 3);
+  assert.equal(scene.children.length, 1);
 });

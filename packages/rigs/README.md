@@ -76,3 +76,17 @@ BATTLE_CAMERA=fixed node scripts/agincourt-camera.mjs test-results/fixed
 The test changes troop counts only in the test browser. The default camera follows the action. The fixed camera stays at the opening cavalry position. Units can move out of the picture. Set `BATTLE_DIST` to a directory that contains a standalone copy of agincourt.html to compare another build.
 
 Each test saves screenshots and sample.json. The renderedFPS value counts browser refresh intervals with WebGL drawing on the main canvas. It excludes empty callbacks and offscreen passes. It measures application rendering. It cannot detect frames that the display compositor drops. The p95FrameMs value is the 95th percentile of intervals between these frames. The test records simulation ticks and changes to the battle report separately.
+
+### Dense combat benchmark
+
+Run `BATTLE_CAMERA=dense node scripts/agincourt-camera.mjs test-results/dense` after the build. Repeat the test in separate Chrome sessions. The test starts with 25,000 soldiers. Casualties reduce this count during combat.
+
+The camera follows a soldier. Timing starts after tick 605 when the camera is less than 12 m from its target. The test counts live soldiers in the view frustum within 22 m of that target. It requires at least 80 soldiers, at least 10 per side, and at least 20 soldiers from formations in melee. These counts include soldiers behind other soldiers. The test fails if fewer than 80% of frames meet these conditions. It also fails if any full second in the 17-second sample has fewer than 30 rendered frames.
+
+### Rendering in the standalone Agincourt demo
+
+The CPU calculates each pose. A texture stores one row of bone matrices per instance. The GPU applies the bone weights and instance transform. Soldiers with the same geometry share a draw call. Horses share one batch across coat colors. The separate drill viewer still uses individual skins.
+
+The renderer adjusts the number of detailed rigs from 10 to 64. It also adjusts the distance for intermediate models and the square drawing buffer from 576 to 1120 pixels per side. The CSS size stays fixed. The renderer reduces detail after repeated slow frames and waits for 90 fast frames before increasing it.
+
+The simulation uses fixed steps. The worker can send intermediate snapshots during long updates. The display interpolates movement between the last visible pose and confirmed positions. A higher rendering rate does not increase the simulation rate. The battle report and test output record these rates separately.

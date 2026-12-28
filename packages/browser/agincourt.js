@@ -318,7 +318,10 @@ if (preview) {
   $("signal").value = signals.length > 1 ? "1" : "0";
   // Only an explicit atlas launch starts combat.
   const launch = q.get("launch");
-  const autoStart = !random && !training && !q.has("custom") &&
+  const autoStart =
+    !random &&
+    !training &&
+    !q.has("custom") &&
     (launch === "0" || launch === "1");
   if (autoStart) {
     $("side").value = launch;
@@ -576,14 +579,58 @@ if (preview) {
           " · " + pressured + " troops under guard pressure";
     }
   }
-  function draw(shots = projectiles) {
+  // The worker recycles each snapshot as soon as onFrame returns. Keep
+  // two owned samples. Only interpolate continuous motion, never visibility,
+  // casualties, commands or the state that is used by the simulation.
+  const prior = new Float32Array(rawSoldiers.length);
+  let sampleTick = -1,
+    sampleTime = 0,
+    scheduled = 0,
+    presented = -1,
+    duration = 34;
+  function present() {
+    scheduled = 0;
+    const active = running && !ended && tick > sampleTick;
+    const t = Math.max(0, performance.now() - sampleTime) / duration;
+    // Leave a short easing tail for late snapshots. Never predict a hit or
+    // extrapolate through the next formation. Stop at the exact final pose.
+    const u = t < 0.8 ? t : t >= 2 ? 1 : 1 - 0.2 * Math.exp(-5 * (t - 0.8));
+    const at = active ? sampleTick + (tick - sampleTick) * u : tick;
+    if (at > presented || !active) {
+      draw(projectiles, at);
+      presented = at;
+    }
+    if (at < tick) scheduled = requestAnimationFrame(present);
+  }
+  function draw(shots = projectiles, at = tick) {
     playerView(soldiers, rawSoldiers, formations, spectator ? null : team);
+    if (view && at < tick) {
+      const blend = (tick - at) / (tick - sampleTick);
+      for (let i = 0; i < soldiers.length; i += 8) {
+        if (
+          soldiers[i + 4] <= 0 ||
+          prior[i + 4] <= 0 ||
+          prior[i + 3] !== soldiers[i + 3]
+        )
+          continue;
+        const dx = prior[i] - soldiers[i],
+          dz = prior[i + 1] - soldiers[i + 1];
+        if (dx * dx + dz * dz > 16) continue;
+        soldiers[i] += dx * blend;
+        soldiers[i + 1] += dz * blend;
+        let da = prior[i + 2] - soldiers[i + 2];
+        if (Math.abs(da) > Math.PI) da -= Math.sign(da) * Math.PI * 2;
+        soldiers[i + 2] += da * blend;
+        if (Math.abs(prior[i + 6] - soldiers[i + 6]) < 0.2)
+          soldiers[i + 6] += (prior[i + 6] - soldiers[i + 6]) * blend;
+      }
+    }
     if (view)
       return view.update(
         soldiers,
         new Set(spectator ? [] : groups[selected].ids),
         shots,
-        tick,
+        at,
         formations,
         meleeModes,
       );
@@ -681,6 +728,22 @@ if (preview) {
         : groups[i].title + " received " + action + ".";
   }
   function onFrame(f) {
+    if (view) {
+      const now = performance.now();
+      if (f.tick > tick && presented >= 0 && f.tick - presented < 18) {
+        // Start at the last displayed position, even when snapshots arrive
+        // in a burst. Hidden and newly visible soldiers never share a path.
+        prior.set(soldiers);
+        sampleTick = presented;
+        const interval = Math.min(360, Math.max(33, now - sampleTime));
+        duration = Math.max(interval, duration * 0.72 + interval * 0.28);
+      } else {
+        presented = -1;
+        sampleTick = f.tick;
+        duration = 34;
+      }
+      sampleTime = now;
+    }
     tick = f.tick;
     meleeModes = f.meleeModes;
     contactStatus = f.contactStatus;
@@ -736,7 +799,13 @@ if (preview) {
         $("phase").textContent + ". Reset to play again.";
     }
     if (view) projectiles.set(f.projectiles);
-    draw();
+    if (view && running && !ended) {
+      if (!scheduled) scheduled = requestAnimationFrame(present);
+    } else {
+      if (scheduled) cancelAnimationFrame(scheduled);
+      scheduled = 0;
+      draw();
+    }
     refresh();
   }
   $("rally").onclick = () => battle.send({ type: "rally", side: team });
@@ -791,7 +860,7 @@ if (preview) {
     running = !running;
     battle.send({ type: "speed", value: running ? 1 : 0 });
     $("play").textContent = running ? "Pause" : "Resume";
-  };
+  }
   $("play").onclick = toggleBattle;
   for (const b of document.querySelectorAll("#orders button"))
     b.onclick = () => {

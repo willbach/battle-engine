@@ -8,8 +8,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { heightAt } from "./terrain.js";
 
 export function createView(canvas, data, manual) {
-  const { scene, camera, controls, field, ready, draw, bindKeys } =
-    createLandscape(canvas, data);
+  const { scene, camera, controls, field, ready, draw, bindKeys, renderer } =
+    createLandscape(canvas, data, { antialias: false });
   ready.catch((error) =>
     console.error("Could not load terrain materials", error),
   );
@@ -218,14 +218,45 @@ export function createView(canvas, data, manual) {
   const heads = new Int32Array(20 * 20),
     next = new Int32Array(32000);
   const facing = new Float32Array(32000),
-    facingTick = new Int32Array(32000).fill(-100);
+    facingTick = new Float32Array(32000).fill(-100);
   const bin = (x, z) =>
     Math.floor((x - controls.target.x) / 3 + 10) +
     20 * Math.floor((z - controls.target.z) / 3 + 10);
+  // Retain full animation for the nearest figures. Reduce intermediate
+  // mesh density and fill rate before cutting back on the foreground.
+  const levels = [
+    [10, 8, 24, 576],
+    [16, 10, 30, 672],
+    [24, 12, 38, 800],
+    [36, 15, 48, 928],
+    [64, 22, 65, 1120],
+  ];
+  let level = 2,
+    slow = 0,
+    fast = 0,
+    lastDraw = 0;
+  function budget(now) {
+    const dt = now - lastDraw;
+    lastDraw = now;
+    if (dt > 0 && dt < 800) {
+      slow = dt > 28 ? slow + 1 : Math.max(0, slow - 1);
+      fast = dt < 21 ? fast + 1 : 0;
+      if (slow >= 3 && level > 0) {
+        level--;
+        slow = fast = 0;
+      }
+      if (fast >= 90 && level < levels.length - 1) {
+        level++;
+        fast = slow = 0;
+      }
+    }
+    const size = levels[level][3];
+    if (canvas.width !== size) renderer.setSize(size, size, false);
+  }
   const close = new Nearest(64),
     nearRig = new Uint8Array(32000);
   function opponents(s) {
-    close.reset(64);
+    close.reset(levels[level][0]);
     heads.fill(-1);
     for (let i = 0; i < s.length; i += 8) {
       if (
@@ -335,7 +366,12 @@ export function createView(canvas, data, manual) {
     frustum.setFromProjectionMatrix(
       clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     );
+    if (tick !== lastTick) budget(performance.now());
     if (lastDistance < 83) opponents(soldiers);
+    let front = 0,
+      back = 0,
+      engaged = 0;
+    const radius = levels[level][1] ** 2;
     const motionBlend = approach(0, 1, tick - lastTick);
     const farSquared = (scene.fog.far + 5) ** 2;
     for (let i = 0; i < soldiers.length; i += 8) {
@@ -396,9 +432,14 @@ export function createView(canvas, data, manual) {
       }
       const range2 =
         (x - controls.target.x) ** 2 + (z - controls.target.z) ** 2;
+      if (range2 < 22 ** 2) {
+        if (id < 160) front++;
+        else back++;
+        if (formations?.[id * 40 + 10] === 2) engaged++;
+      }
       if (
         lastDistance < 83 &&
-        range2 < 22 ** 2 &&
+        (nearRig[j] || range2 < radius) &&
         figures.add(
           x,
           y,
@@ -424,7 +465,7 @@ export function createView(canvas, data, manual) {
         continue;
       if (mounted) put(horses, x, y, z, a);
       const base = y + (mounted ? 1.18 : 0);
-      const near = detail && range2 < 65 ** 2;
+      const near = detail && range2 < levels[level][2] ** 2;
       put(
         (near ? closeUnits : units)[selected.has(id) ? 2 : id < 160 ? 0 : 1],
         x,
@@ -469,6 +510,17 @@ export function createView(canvas, data, manual) {
         m.instanceMatrix.addUpdateRange(0, m.count * 16);
         m.instanceMatrix.needsUpdate = true;
       }
+    }
+    if (canvas.hasAttribute("data-profile")) {
+      canvas.dataset.stats = [
+        tick,
+        lastDistance,
+        level,
+        front,
+        back,
+        engaged,
+        close.count,
+      ].join(",");
     }
     lastTick = tick;
     updating = false;

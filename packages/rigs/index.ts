@@ -1,3 +1,4 @@
+import { PoseBatches } from "./instances";
 import { model } from "./mount";
 import visibility from "./occlusion.json";
 import { atlasU, atlasV, tile, maps } from "./textures";
@@ -151,7 +152,7 @@ const armor = new T.MeshStandardMaterial({ vertexColors: true, ...maps });
 const coats = [0xffffff, 0xe9aa88, 0x786a68, 0xf8d9ba, 0x564f4b, 0xc2a099].map(
   (color) => new T.MeshStandardMaterial({ color, vertexColors: true, ...maps }),
 );
-function make(scene: T.Scene, animal: boolean) {
+function make(scene: T.Scene | null, animal: boolean) {
   const bones = (animal ? horse.names : humanBones).map(() => new T.Bone());
   const mesh = new T.SkinnedMesh(
     animal ? mount : armies[0],
@@ -162,13 +163,13 @@ function make(scene: T.Scene, animal: boolean) {
   mesh.castShadow = mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
-  scene.add(mesh);
+  scene?.add(mesh);
   return mesh;
 }
 
 class Soldier {
   mesh: T.SkinnedMesh;
-  constructor(scene: T.Scene) {
+  constructor(scene: T.Scene | null) {
     this.mesh = make(scene, false);
   }
   // World-space offsets already include inverse bind transforms. Align the
@@ -317,8 +318,25 @@ export class RigPool {
   constructor(
     private scene: T.Scene,
     private cap = 160,
-  ) {}
+    instanced = false,
+  ) {
+    if (instanced)
+      this.batches = new PoseBatches(
+        scene,
+        cap * 3,
+        Math.max(humanBones.length, horse.names.length),
+        armor,
+      );
+  }
+  private batches?: PoseBatches;
+  finish() {
+    if (!this.batches) return;
+    for (let i = 0; i < this.used; i++) this.batches.add(this.people[i].mesh);
+    for (let i = 0; i < this.ridden; i++) this.batches.add(this.horses[i]);
+    this.batches.finish();
+  }
   reset() {
+    this.batches?.reset();
     for (let i = 0; i < this.used; i++) this.people[i].mesh.visible = false;
     for (let i = 0; i < this.ridden; i++) this.horses[i].visible = false;
     this.used = this.ridden = 0;
@@ -326,7 +344,7 @@ export class RigPool {
   soldier(root: T.Matrix4, enemy: boolean, kit = "", id = 0) {
     if (!this.scene.isScene || this.used >= this.cap) return;
     const i = this.used++,
-      s = (this.people[i] ??= new Soldier(this.scene));
+      s = (this.people[i] ??= new Soldier(this.batches ? null : this.scene));
     s.mesh.geometry = uniform(enemy, kit, id);
     s.mesh.visible = true;
     s.mesh.matrix.copy(root);
@@ -341,8 +359,10 @@ export class RigPool {
     amount: number,
     id: number,
   ) {
+    if (this.batches && this.ridden >= this.cap * 2)
+      throw RangeError("Horse capacity exceeded");
     const i = this.ridden++,
-      mesh = (this.horses[i] ??= make(this.scene, true));
+      mesh = (this.horses[i] ??= make(this.batches ? null : this.scene, true));
     mesh.material = coats[(Math.imul(id, 0x45d9f3b) >>> 16) % coats.length];
     mesh.visible = true;
     mesh.matrix.copy(root);

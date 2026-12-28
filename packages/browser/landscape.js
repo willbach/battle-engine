@@ -12,7 +12,7 @@ import { landscape } from "./scenery.js";
 export function createLandscape(canvas, data, options = {}) {
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: options.antialias ?? true,
     alpha: false,
   });
   renderer.setSize(options.width ?? 1120, options.height ?? 1120, false);
