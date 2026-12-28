@@ -472,7 +472,7 @@ async function start(scenario?: unknown) {
     const simMs = performance.now() - started;
     if (portable && !steps && !dirty) return;
     publish(steps, simMs);
-  }, 1000 / 30);
+  }, portable ? 4 : 1000 / 30);
   function publish(steps: number, simMs: number) {
     const buffer = pool.pop();
     if (!buffer) return;

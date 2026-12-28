@@ -289,6 +289,7 @@ pub struct World {
     pub ai: bool,
     pub player_ai: bool,
     pub(crate) grid: Grid,
+    contacts: spatial::Contacts,
     pub(crate) rng: u32,
     pub(crate) damage: Vec<f32>,
     pub(crate) damage_source: Vec<Option<usize>>,
@@ -499,6 +500,7 @@ impl World {
         let mut grid = Grid::new();
         grid.rebuild(&soldiers);
         let mut world = Self {
+            contacts: spatial::Contacts::new(),
             assault: Default::default(),
             batteries: scenario::batteries(&mut units),
             #[cfg(feature = "profile")]
@@ -1227,7 +1229,16 @@ impl World {
             };
         }
     }
+    #[inline(never)]
     fn move_soldiers(&mut self) {
+        self.contacts.movement(&self.grid, &self.soldiers);
+        // Soldiers of a formation run together. Cache the spacing and
+        // passing rules for each neighbor until the source unit changes.
+        let mut spacing = [(FORMATIONS, 0., false); FORMATIONS];
+        let dressed: [Spec; FORMATIONS] = std::array::from_fn(|id| {
+            let u = &self.units[id];
+            u.dressed(self.specs[u.kind])
+        });
         let mut ranks = [0usize; FORMATIONS];
         let rotations: [_; FORMATIONS] = std::array::from_fn(|i| self.units[i].angle.sin_cos());
         let mut pending = [0usize; PER_UNIT];
@@ -1247,7 +1258,7 @@ impl World {
                 self.soldiers[i].escaped = true;
                 continue;
             }
-            let spec = u.dressed(self.specs[u.kind]);
+            let spec = dressed[s.unit];
             if self.assault.locked(s.unit) {
                 self.soldiers[i].recover_guard(u.fatigue);
                 self.soldiers[i].cooldown = (s.cooldown - DT).max(0.);
@@ -1276,7 +1287,11 @@ impl World {
                 let mut nearest = None;
                 let mut best = 7.;
                 self.grid.near_enemy(s.p, 7., s.unit / PER_SIDE, |j| {
-                    let t = self.soldiers[j];
+                    let t = &self.soldiers[j];
+                    if !opposed && ((s.p.x - t.p.x).abs() >= best || (s.p.z - t.p.z).abs() >= best)
+                    {
+                        return;
+                    }
                     if t.unit / PER_SIDE != s.unit / PER_SIDE
                         && t.active()
                         && self.assault.lift(j) < 1.1
@@ -1335,38 +1350,35 @@ impl World {
             let mut avoid = Point::default();
             let distance = diff.length();
             let mut pass_right = false;
-            self.grid.near(s.p, 3., |j| {
+            let can_pass = distance > 1. && u.density != 2;
+            let radius = s.radius + passage::MAX_SPACE + if can_pass { 0.751 } else { 0.001 };
+            self.contacts.visit(s.p, radius, None, |j| {
                 if i == j {
                     return;
                 }
-                let other = self.soldiers[j];
+                let other = &self.soldiers[j];
                 let away = s.p.sub(other.p);
-                // Include maximum spacing and the extra passing distance.
-                let reach = s.radius + other.radius + passage::MAX_SPACE + 0.75;
-                if away.x.abs() >= reach || away.z.abs() >= reach {
-                    return;
+                let rule = &mut spacing[other.unit];
+                if rule.0 != s.unit {
+                    *rule = (
+                        s.unit,
+                        passage::personal_space(&self.units, s.unit, other.unit),
+                        other.unit != s.unit
+                            && other.unit / PER_SIDE == s.unit / PER_SIDE
+                            && self.units[other.unit].density != 2,
+                    );
                 }
-                let limit = s.radius
-                    + other.radius
-                    + passage::personal_space(&self.units, s.unit, other.unit);
+                let limit = s.radius + other.radius + rule.1;
+                let d = away.length();
                 // Break symmetry when opposite files meet head on.
-                if !pass_right
-                    && other.unit != s.unit
-                    && other.unit / PER_SIDE == s.unit / PER_SIDE
-                    && distance > 1.
-                    && away.dot(direction) < -0.75 * away.length()
-                    && away.length() < limit + 0.75
-                    && u.density != 2
-                    && self.units[other.unit].density != 2
+                if (can_pass & !pass_right & rule.2)
+                    && d < limit + 0.75
+                    && away.dot(direction) < -0.75 * d
                 {
                     pass_right = true;
                 }
-                if away.x.abs() >= limit || away.z.abs() >= limit {
-                    return;
-                }
-                let d = away.length();
                 if d > 0.001 && d < limit {
-                    avoid = avoid.add(away.norm().mul((limit - d) / limit));
+                    avoid = avoid.add(away.mul(1. / d).mul((limit - d) / limit));
                 }
             });
             if pass_right {
@@ -1440,24 +1452,42 @@ impl World {
             {
                 p = s.p;
             }
+            self.contacts.update(i, p);
             self.soldiers[i].p = p;
             self.soldiers[i].recover_guard(self.units[s.unit].fatigue);
             self.soldiers[i].cooldown = (s.cooldown - DT).max(0.);
             self.soldiers[i].action = s.action.signum() * (s.action.abs() - DT).max(0.);
         }
     }
+    #[inline(never)]
     fn separate(&mut self) {
         let travel: [Travel; FORMATIONS] = std::array::from_fn(|id| {
             let u = &self.units[id];
             u.dressed(self.specs[u.kind]).into()
         });
+        struct Priority {
+            yielding: bool,
+            transit: bool,
+            waiting: bool,
+            center: Point,
+        }
+        let priorities: [_; FORMATIONS] = std::array::from_fn(|id| {
+            let u = &self.units[id];
+            Priority {
+                yielding: u.density != 2 && u.route.is_empty(),
+                transit: u.crossing.as_ref().is_some_and(|c| c.water()),
+                waiting: u.crossing.is_none() && columns::Crossing::approaching(u),
+                center: u.position,
+            }
+        });
+        let siege = self.assault.active();
         let largest = self
             .soldiers
             .iter()
             .map(|s| s.radius)
             .fold(0.0_f32, f32::max);
         for _ in 0..3 {
-            self.grid.rebuild(&self.soldiers);
+            self.contacts.prepare(&self.soldiers, self.grid.first);
             self.corrections.fill(Point::default());
             for i in Self::ordered(SOLDIERS, self.grid.first) {
                 let a = self.soldiers[i];
@@ -1466,69 +1496,56 @@ impl World {
                 }
                 // Include a small margin for rounding at cell boundaries.
                 let reach = a.radius + largest + 0.001;
-                self.grid.near_after(a.p, reach, i, |j| {
-                    let b = self.soldiers[j];
-                    let delta = a.p.sub(b.p);
-                    let minimum = a.radius + b.radius;
-                    if delta.x.abs() >= minimum || delta.z.abs() >= minimum {
-                        return;
-                    }
-                    if self.assault.active()
-                        && (self.assault.lift(i) - self.assault.lift(j)).abs() > 1.1
-                    {
-                        return;
-                    }
-                    let d = delta.length();
-                    if d < minimum {
-                        let axis = if d > 0.0001 {
-                            delta.mul(1. / d)
-                        } else {
-                            let angle = (((i % (SOLDIERS / 2)) * 31 + (j % (SOLDIERS / 2)) * 17)
-                                % 360) as f32
-                                * 0.0174533;
-                            Point {
-                                x: angle.cos(),
-                                z: angle.sin(),
-                            }
-                        };
-                        let correction = axis.mul((minimum - d) * 0.51);
-                        let mut share = 1.;
-                        if a.unit != b.unit && a.unit / PER_SIDE == b.unit / PER_SIDE {
-                            // Yield to a moving column instead of pinning stragglers
-                            // against soldiers trying to return to a stationary slot.
-                            let yielding = |s: Soldier| {
-                                self.units[s.unit].density != 2
-                                    && self.units[s.unit].route.is_empty()
-                                    && s.p.dist(self.units[s.unit].position) < 18.
-                            };
-                            // Only waiting ranks yield priority. Otherwise a new
-                            // column can sweep the previous one back into the river.
-                            let waiting = |s: Soldier| {
-                                let u = &self.units[s.unit];
-                                u.crossing.is_none() && columns::Crossing::approaching(u)
-                            };
-                            let transit = |s: Soldier| {
-                                self.units[s.unit]
-                                    .crossing
-                                    .as_ref()
-                                    .is_some_and(|c| c.water())
-                            };
-                            share = if transit(a) && waiting(b) {
-                                0.1
-                            } else if transit(b) && waiting(a) {
-                                1.9
+                self.contacts.pop(i);
+                self.contacts
+                    .visit(a.p, a.radius + 0.001, Some(reach), |j| {
+                        let b = &self.soldiers[j];
+                        let delta = a.p.sub(b.p);
+                        let minimum = a.radius + b.radius;
+                        if siege && (self.assault.lift(i) - self.assault.lift(j)).abs() > 1.1 {
+                            return;
+                        }
+                        let d = delta.length();
+                        if d < minimum {
+                            let axis = if d > 0.0001 {
+                                delta.mul(1. / d)
                             } else {
-                                match (yielding(a), yielding(b)) {
-                                    (true, false) => 1.75,
-                                    (false, true) => 0.25,
-                                    _ => 1.,
+                                let angle = (((i % (SOLDIERS / 2)) * 31
+                                    + (j % (SOLDIERS / 2)) * 17)
+                                    % 360) as f32
+                                    * 0.0174533;
+                                Point {
+                                    x: angle.cos(),
+                                    z: angle.sin(),
                                 }
                             };
+                            let correction = axis.mul((minimum - d) * 0.51);
+                            let mut share = 1.;
+                            if a.unit != b.unit && a.unit / PER_SIDE == b.unit / PER_SIDE {
+                                // Yield to a moving column instead of pinning stragglers
+                                // against soldiers trying to return to a stationary slot.
+                                let pa = &priorities[a.unit];
+                                let pb = &priorities[b.unit];
+                                share = if pa.transit && pb.waiting {
+                                    0.1
+                                } else if pb.transit && pa.waiting {
+                                    1.9
+                                } else {
+                                    match (
+                                        pa.yielding && a.p.dist(pa.center) < 18.,
+                                        pb.yielding && b.p.dist(pb.center) < 18.,
+                                    ) {
+                                        (true, false) => 1.75,
+                                        (false, true) => 0.25,
+                                        _ => 1.,
+                                    }
+                                };
+                            }
+                            self.corrections[i] = self.corrections[i].add(correction.mul(share));
+                            self.corrections[j] =
+                                self.corrections[j].sub(correction.mul(2. - share));
                         }
-                        self.corrections[i] = self.corrections[i].add(correction.mul(share));
-                        self.corrections[j] = self.corrections[j].sub(correction.mul(2. - share));
-                    }
-                });
+                    });
             }
             let mut moved = false;
             for (i, s) in self.soldiers.iter_mut().enumerate() {
@@ -1579,9 +1596,8 @@ impl World {
                     moved |= old.x != s.p.x || old.z != s.p.z;
                 }
             }
-            // The grid already represents the final positions.
             if scenario::ACTIVE && !moved {
-                return;
+                break;
             }
         }
         self.grid.rebuild(&self.soldiers);
@@ -1590,7 +1606,7 @@ impl World {
         out.fill(0.);
         for (i, s) in self.soldiers.iter().enumerate() {
             let u = &self.units[s.unit];
-            let spec = u.dressed(self.specs[u.kind]);
+            let spec = self.specs[u.kind];
             out[i * 8..i * 8 + 8].copy_from_slice(&[
                 s.p.x,
                 s.p.z,

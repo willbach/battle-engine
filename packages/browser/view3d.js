@@ -235,7 +235,17 @@ export function createView(canvas, data, manual) {
     slow = 0,
     fast = 0,
     lastDraw = 0;
+  // Leave CPU and memory bandwidth for the worker. Use hysteresis so
+  // a single long tick cannot change detail on every frame.
+  let stepCost = 0, cap = levels.length - 1;
+  function simulationCost(ms) {
+    if (!(ms > 0)) return;
+    stepCost += (Math.min(ms, 60) - stepCost) * 0.1;
+    if (stepCost > 29) cap = 2;
+    else if (stepCost < 23) cap = levels.length - 1;
+  }
   function budget(now) {
+    level = Math.min(level, cap);
     const dt = now - lastDraw;
     lastDraw = now;
     if (dt > 0 && dt < 800) {
@@ -245,7 +255,7 @@ export function createView(canvas, data, manual) {
         level--;
         slow = fast = 0;
       }
-      if (fast >= 90 && level < levels.length - 1) {
+      if (fast >= 90 && level < cap) {
         level++;
         fast = slow = 0;
       }
@@ -541,6 +551,8 @@ export function createView(canvas, data, manual) {
   draw();
   return {
     update,
+    simulationCost,
+    busy: () => cap < levels.length - 1,
     pick,
     home,
     track(enabled) {

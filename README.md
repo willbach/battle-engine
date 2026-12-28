@@ -67,6 +67,24 @@ To embed a battle in a site, copy the built `dist/engine/` directory and follow 
 
 The default build uses only repository files and npm dependencies. Set `BATTLE_ATLAS` to a separate Atlas directory only when you intend to include its battlefield data in the output.
 
+### Test dense combat
+
+Use a browser with WebAssembly SIMD and WebGL 2. Run the tests one at a time. The camera test uses desktop Chrome by default.
+
+```sh
+npm run bundle:engine
+BATTLE_CAMERA=dense node scripts/agincourt-camera.mjs test-results/dense
+node scripts/bench-dense.mjs
+```
+
+Both tests start with 10,500 English and 14,500 French soldiers. Both armies use AI. Casualties reduce the count during play. The test changes the deployment in memory and leaves the public scenario unchanged.
+
+The browser test follows close combat for 17 seconds. It counts visible WebGL draws once per refresh and reads completed simulation ticks separately. The test requires at least 30 frames in each full second and a 30 Hz simulation over the sample, rounded down to whole ticks. At least 80% of frames must show dense combat. The test saves frame times, tick reports and camera samples in `sample.json`.
+
+The Node test reports mean simulation time in milliseconds per tick for each 300-tick window. It also reports a cumulative checksum of snapshots taken every 30 ticks. Pass a different WebAssembly file as the first argument to compare builds. Set `BATTLE_EXPECT_HASH` to a baseline checksum to check the final result.
+
+The simulation checks four candidate positions at a time. It applies the corrections in the original order. The worker keeps a fixed 30 Hz clock. When ticks take too long, the 3D view reduces detail and limits interpolation to 40 FPS. A slow device can still fall behind.
+
 ### Changing the Rust simulation
 
 Use Bash and Rust with the `wasm32-unknown-unknown` target. Run `npm run setup:rust` to install a toolchain under `.tools/`, or add the target to an existing installation with `rustup target add wasm32-unknown-unknown`.

@@ -178,6 +178,9 @@ try {
     camera: dense ? "dense" : fixed ? "fixed" : "follow",
     renderedFPS: (frames.length * 1000) / elapsed,
     p95FrameMs: intervals[Math.floor(intervals.length * 0.95)],
+    // A worker update can land on either side of the display refresh.
+    ticks: last.tick - first.tick,
+    measuredSeconds: seconds,
     ticksPerSecond: (last.tick - first.tick) / seconds,
     changesPerSecond: gaps.length / seconds,
     skips: last.skips - first.skips,
@@ -196,6 +199,10 @@ try {
   assert.ok(last.tick > first.tick && gaps.length > 1);
   assert.equal(result.skips, 0);
   if (dense) {
+    assert.ok(
+      result.ticks >= Math.floor(seconds * 30),
+      "Simulation fell behind the 30 Hz clock",
+    );
     assert.ok(
       result.denseFrames >= frames.length * 0.8,
       "Camera lost close combat",
