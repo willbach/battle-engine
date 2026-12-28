@@ -194,7 +194,7 @@ function build() {
               0.52 * wear -
               0.67 * scratch;
             h = b * 0.17 + brush * 0.048 + f * 0.056 - scratch * 0.49;
-            rough = 0.24 + wear * 0.54 + brush * 0.075 + scratch * 0.26;
+            rough = 0.29 + wear * 0.54 + brush * 0.075 + scratch * 0.26;
             metal = 0.78 - wear * 0.26;
             warmth = wear * 0.28;
             if (rim < 0.025 || groove) {
@@ -213,7 +213,7 @@ function build() {
             const hair = grain(x * 0.13, y * 0.97 + sin(x * 0.031) * 2);
             value = 0.82 + 0.37 * a + 0.23 * b + 0.29 * hair + 0.08 * f;
             h = hair * 0.125 + f * 0.045;
-            rough = 0.76 + hair * 0.24;
+            rough = 0.54 + hair * 0.18;
             break;
           }
           case tile.shield:

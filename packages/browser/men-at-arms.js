@@ -122,14 +122,14 @@ function shield(cloth, english) {
     return color(g, tint, 0, 0, z);
   }
   const kit = [
-    face(0.3, 0.365, 0.063, -0.032, gold),
-    face(0.278, 0.343, 0.012, -0.044, cloth),
+    face(0.3, 0.365, 0.038, -0.022, 0x997345),
+    face(0.287, 0.352, 0.009, -0.031, cloth),
   ];
-  kit.push(block(leather, 0, 0, 0.059, 0.067, 0.5, 0.036));
+  kit.push(block(leather, 0, 0, 0.033, 0.067, 0.5, 0.036));
   if (english)
     kit.push(
-      block(linen, 0, 0.02, -0.054, 0.102, 0.724, 0.015),
-      block(linen, 0, 0.12, -0.055, 0.535, 0.098, 0.018),
+      block(linen, 0, 0.041, -0.034, 0.098, 0.672, 0.006),
+      block(linen, 0, 0.12, -0.034, 0.55, 0.098, 0.006),
     );
   else
     for (const [x, y] of [
@@ -138,8 +138,8 @@ function shield(cloth, english) {
       [0, -0.12],
     ]) {
       kit.push(
-        block(gold, x, y, -0.055, 0.04, 0.2, 0.018),
-        block(gold, x, y - 0.029, -0.055, 0.133, 0.026, 0.018),
+        block(gold, x, y, -0.034, 0.04, 0.2, 0.006),
+        block(gold, x, y - 0.029, -0.034, 0.133, 0.026, 0.006),
       );
       for (let s of [-1, 1])
         kit.push(
@@ -147,10 +147,10 @@ function shield(cloth, english) {
             gold,
             x + 0.043 * s,
             y + 0.014,
-            -0.055,
+            -0.034,
             0.031,
             0.117,
-            0.018,
+            0.007,
             0,
             -s * 0.63,
           ),
@@ -297,7 +297,130 @@ export function createFigures(scene) {
     ],
     2,
   );
-  const saddle = part([round(leather, 0, 0, 0, 0.365, 0.124, 0.449)]);
+  // Merge the seat, bound saddle blanket, girth and irons into the existing
+  // saddle instance. All dimensions below are relative to the moving seat.
+  const tack = [
+    round(leather, 0, 0, 0, 0.343, 0.115, 0.405),
+    round(0x39251a, 0, 0.09, 0.296, 0.298, 0.172, 0.074, -0.25),
+    round(0x563325, 0, 0.085, -0.292, 0.234, 0.147, 0.079, 0.32),
+  ];
+  for (const sign of [-1, 1]) {
+    const curve = (tint, radius, points) =>
+      color(
+        new T.TubeGeometry(
+          new T.CatmullRomCurve3(
+            points.map(([x, y, z]) => new T.Vector3(x * sign, y, z)),
+          ),
+          12,
+          radius,
+          6,
+          false,
+        ),
+        tint,
+        0,
+        0,
+        0,
+      );
+    // Draped wool follows the back and flares over the ribs.
+    const cloth = new T.PlaneGeometry(1, 1, 16, 10);
+    const pos = cloth.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const z = -sign * pos.getX(i) * 0.97 + 0.045,
+        t = 0.5 - pos.getY(i);
+      pos.setXYZ(
+        i,
+        sign *
+          (0.09 + 0.312 * Math.sin(t * 1.52) + 0.009 * Math.sin(24 * z) * t),
+        0.046 - 0.505 * t * t + 0.115 * t ** 4 * (z * 2) ** 4,
+        z,
+      );
+    }
+
+    cloth.computeVertexNormals();
+    tack.push(
+      color(cloth, 0x672c24, 0, 0, 0),
+      curve(
+        0xc29d5e,
+        0.013,
+        [-0.44, -0.25, 0, 0.27, 0.53].map((z) => [
+          0.406 + 0.009 * Math.sin(24 * z),
+          -0.45 + 0.115 * (2 * z) ** 4,
+          z,
+        ]),
+      ),
+      curve(leather, 0.027, [
+        [0.25, 0, -0.17],
+        [0.417, -0.26, -0.17],
+        [0.39, -0.47, -0.17],
+        [0.285, -0.64, -0.17],
+        [0.04, -0.7, -0.17],
+      ]),
+      curve(0x34251a, 0.022, [
+        [0.283, 0, 0.07],
+        [0.42, -0.22, 0.025],
+        [0.445, -0.48, -0.17],
+        [0.435, -0.57, -0.25],
+      ]),
+      curve(iron, 0.012, [
+        [0.326, -0.73, -0.25],
+        [0.34, -0.6, -0.25],
+        [0.41, -0.55, -0.25],
+        [0.49, -0.6, -0.25],
+        [0.502, -0.73, -0.25],
+      ]),
+      block(iron, sign * 0.414, -0.73, -0.25, 0.192, 0.025, 0.085),
+      block(0xb59053, sign * 0.448, -0.438, -0.134, 0.026, 0.057, 0.058, 0.61),
+    );
+  }
+  for (const piece of tack)
+    mapPart(piece, piece.type === "PlaneGeometry" ? tile.wool : tile.leather);
+  const saddle = part(tack, 1, kit);
+  // A single instanced bridle batch follows the horse head bone, including
+  // its idle motion. Positions are in the same bind space as the mount.
+  const straps = [];
+  for (const sign of [-1, 1]) {
+    const strap = (points) =>
+      color(
+        new T.TubeGeometry(
+          new T.CatmullRomCurve3(
+            points.map(([x, y, z]) => new T.Vector3(sign * x, y, z)),
+          ),
+          10,
+          0.015,
+          6,
+          false,
+        ),
+        0x382216,
+        0,
+        0,
+        0,
+      );
+    straps.push(
+      strap([
+        [0.13, 1.695, -1.408],
+        [0.16, 1.81, -1.29],
+        [0.163, 1.92, -1.182],
+        [0.115, 2.035, -1.1],
+        [0, 2.058, -1.1],
+      ]),
+      strap([
+        [0.133, 1.704, -1.4],
+        [0.104, 1.767, -1.438],
+        [0.074, 1.807, -1.46],
+        [0, 1.832, -1.46],
+      ]),
+      strap([
+        [0.161, 1.912, -1.19],
+        [0.138, 1.983, -1.28],
+        [0.09, 2.024, -1.33],
+        [0, 2.04, -1.355],
+      ]),
+      round(gold, 0.17 * sign, 1.91, -1.19, 0.01, 0.021, 0.021),
+      round(iron, 0.14 * sign, 1.702, -1.407, 0.009, 0.025, 0.025),
+      round(0x291e18, 0.064 * sign, 1.694, -1.555, 0.012, 0.024, 0.026),
+    );
+  }
+  const bridle = part(straps);
   const upper = part([band(0x70412b, 0, 0.128, 0.077, 1)], 4);
   const lower = part(
     [
@@ -439,6 +562,10 @@ export function createFigures(scene) {
     if (mounted && rig) {
       bob = rigs.ride(root, phase, tick / 30, run, motion, id);
       place(saddle, 0, 1.58 + bob, 0);
+      bridle.setMatrixAt(
+        bridle.count++,
+        mat.multiplyMatrices(root, rigs.headPose),
+      );
     } else if (mounted) {
       const pitch = 0.047 * motion * Math.sin(phase - 0.48);
       place(army.horse, 0, bob, -1.15 * pitch, pitch);
@@ -474,7 +601,7 @@ export function createFigures(scene) {
     }
     const lean =
       -markers[2] * motion * 0.75 +
-      -0.036 -
+      -0.062 -
       0.077 * swing -
       0.12 * alarm +
       0.19 * hit -
@@ -485,7 +612,8 @@ export function createFigures(scene) {
       1.4 * markers[4] * motion +
       (0.25 + 0.12 * line) * swing -
       0.15 * recover +
-      0.041 * variant;
+      0.068 * variant +
+      (archer && !melee ? 0.32 : 0.095) * (1 - motion);
     const roll = markers[3] * motion * 1.35 + 0.175 * line * hit;
     // Rotate the torso about the belt, keeping the hips over the legs.
     if (rig)
@@ -516,15 +644,21 @@ export function createFigures(scene) {
         run ? 0.41 : 0.565,
         run ? 0.25 : 0.14,
       );
-      const X = s * (mounted ? 0.39 : 0.135),
+      const X =
+          s *
+          (mounted ? 0.414 : 0.137 + (1 - motion) * (0.065 + 0.025 * variant)),
         hip = 0.864 + lift,
-        footY = mounted ? lift + 0.17 : 0.066 + sample.lift * motion,
+        footY = mounted
+          ? rig
+            ? bob + 0.94
+            : lift + 0.17
+          : 0.066 + sample.lift * motion,
         footZ = mounted
           ? -0.14
           : (sample.z +
               sample.lift * (-markers[s < 0 ? 7 : 10] - sample.z) * 1.8) *
               motion +
-            s * (0.075 + 0.044 * bias) * (1 - motion),
+            s * (0.126 + 0.051 * bias) * (1 - motion),
         dy = hip - footY,
         len = Math.hypot(dy, footZ),
         bend = Math.sqrt(Math.max(0.003, 0.428 ** 2 - (len * len) / 4)),
@@ -612,7 +746,7 @@ export function createFigures(scene) {
         (Math.max(0, (release - 0.76) / 0.24) + nock * nock * (3 - 2 * nock)) *
         (1 - motion * 0.84);
       const by =
-          1.46 -
+          1.536 -
           0.38 * motion -
           0.22 * (1 - draw) -
           0.09 * alarm +
@@ -647,7 +781,7 @@ export function createFigures(scene) {
     } else {
       const blend = mounted ? 0 : swing;
       const hx =
-          0.384 -
+          0.365 -
           (mounted ? 0.05 : 0.194 + 0.14 * line) * swing +
           0.04 * variant +
           blend * (-cut[14] - 0.23) * 0.55,
@@ -687,12 +821,12 @@ export function createFigures(scene) {
       );
       if (!archer) {
         const guard =
-          1.19 +
+          1.145 +
           hit * (0.1 + 0.12 * bias) +
           0.23 * parry +
           0.054 * variant -
           0.033 * stride;
-        arm(-1, -0.28, guard, -0.35 - 0.084 * parry);
+        arm(-1, mounted ? -0.22 : -0.28, guard, -0.35 - 0.084 * parry);
         place(
           army.shield,
           -0.269,
@@ -701,6 +835,9 @@ export function createFigures(scene) {
           -0.15,
           0.42 + 0.13 * bias - 0.18 * parry,
           -0.124 * parry + 0.072 * variant,
+          mounted ? 0.75 : 0.86,
+          mounted ? 0.74 : 0.84,
+          1,
         );
       } else arm(-1, -0.35, 1.14, -0.27);
     }

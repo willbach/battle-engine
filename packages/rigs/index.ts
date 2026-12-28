@@ -49,7 +49,7 @@ function model(asset: typeof horse) {
       normal.fromBufferAttribute(original, i);
       sum.copy(normal);
       for (const j of ids)
-        if (i !== j && normal.dot(v.fromBufferAttribute(original, j)) > 0.32)
+        if (i !== j && normal.dot(v.fromBufferAttribute(original, j)) > 0.06)
           sum.add(v);
       sum.normalize();
       n.setXYZ(i, sum.x, sum.y, sum.z);
@@ -70,6 +70,24 @@ function model(asset: typeof horse) {
         0.86 * u + (0.14 * (p.getX(i) - bounds.min.x)) / span.x,
       ),
       atlasV(tile.coat, v),
+    );
+  }
+  // Bay points, dark muzzle and a lighter barrel. Shade only coat vertices,
+  // leaving the eyes, metal bit, leather and hooves untouched.
+  const coat = geo.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    if (coat.getX(i) < 0.14 || coat.getZ(i) > 0.05) continue;
+    const y = p.getY(i),
+      z = p.getZ(i);
+    const points = T.MathUtils.smoothstep(y, 0.21, 0.97);
+    const nose = T.MathUtils.smoothstep(z, -1.58, -1.34);
+    const shade =
+      (0.22 + 0.78 * points) * (0.36 + 0.64 * nose) * (0.88 + 0.21 * n.getY(i));
+    coat.setXYZ(
+      i,
+      coat.getX(i) * shade,
+      coat.getY(i) * shade,
+      coat.getZ(i) * shade,
     );
   }
   geo.setAttribute("uv", uv);
@@ -231,7 +249,7 @@ class Soldier {
     head.makeRotationFromEuler(
       e.set(
         pitch * 0.72 + hit * 0.24,
-        yaw * 0.42 + hit * bias * 0.31,
+        yaw * 0.42 + hit * bias * 0.31 + bias * 0.085 * (1 - motion),
         roll + hit * bias * 0.19,
         "YXZ",
       ),
@@ -310,6 +328,7 @@ class Soldier {
 
 export class RigPool {
   private people: Soldier[] = [];
+  readonly headPose = new T.Matrix4();
   private horses: T.SkinnedMesh[] = [];
   private used = 0;
   private ridden = 0;
@@ -371,6 +390,7 @@ export class RigPool {
         m[k] = y + (x - y) * amount;
       }
     }
+    this.headPose.copy(bones[horse.names.indexOf("Head")].matrixWorld);
     const spine = bones[horse.names.indexOf("Torso2")].matrixWorld;
     return pivot.set(0, 1.58, 0).applyMatrix4(spine).y - 1.58;
   }

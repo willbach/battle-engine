@@ -17,16 +17,22 @@ export function humanMesh(
     weights: number[] = [];
   const plate = kit === "plate",
     cross = kit === "crossbow",
-    mail = 0x465465;
-  const wool = red ? 0x9b3928 : 0x225d78,
+    mail = 0x696b6c;
+  const wool = red ? 0x884735 : 0x3d5861,
     trim = red ? 0xd4a45f : 0xd9c899,
     hood = red ? 0x66302a : 0x1e3949;
-  const steel = 0x9aa9b1,
+  const steel = 0xb6b8b8,
     iron = 0x48525c,
     belt = 0x46291e,
     hide = 0x835337,
     brass = 0xcb9344;
   function add(g: T.BufferGeometry, bone: string, color: number, hem = false) {
+    // Keep the entire visor, sights and hinges in the same head space.
+    if (bone === "Head") {
+      g.translate(0, -1.58, 0)
+        .scale(plate ? 0.84 : 0.91, 0.94, 0.94)
+        .translate(0, 1.58, 0);
+    }
     const base = p.length / 3,
       ink = new T.Color(color);
     const a = g.attributes;
@@ -304,9 +310,11 @@ export function humanMesh(
         0.83,
       );
     loft("Spine2", mail, [
-      [1.51, 0.237, 0.17],
-      [1.57, 0.149, 0.143],
-      [1.659, 0.12, 0.128],
+      [1.424, 0.254, 0.208, -0.015],
+      [1.476, 0.266, 0.195, -0.012],
+      [1.51, 0.238, 0.183],
+      [1.57, 0.168, 0.153],
+      [1.659, 0.133, 0.138],
     ]);
     loft("Head", steel, [
       [1.58, 0.118, 0.128],
@@ -319,18 +327,18 @@ export function humanMesh(
       [1.93, 0, 0, 0.05],
     ]);
     loft("Head", 0x171f29, [
-      [1.704, 0.155, 0.187, -0.01],
+      [1.714, 0.155, 0.187, -0.01],
       [1.741, 0.155, 0.177, -0.01],
     ]);
     loft("Head", steel, [
       [1.58, 0.093, 0.092, -0.041],
-      [1.617, 0.136, 0.157, -0.025],
-      [1.687, 0.154, 0.202, -0.025],
-      [1.714, 0.159, 0.196, -0.014],
+      [1.617, 0.125, 0.15, -0.022],
+      [1.687, 0.148, 0.202, -0.025],
+      [1.714, 0.152, 0.192, -0.014],
       [1.719, 0.15, 0.164],
     ]);
     loft("Head", iron, [
-      [1.735, 0.157, 0.181, -0.007],
+      [1.73, 0.157, 0.181, -0.007],
       [1.751, 0.156, 0.175, -0.004],
       [1.76, 0.147, 0.162],
     ]);
@@ -367,8 +375,11 @@ export function humanMesh(
         0.009,
         0.009,
       );
-    tube("Spine2", hide, [-0.17, 1.1, -0.101], [0, 1.32, -0.203], 0.022);
-    tube("Spine2", hide, [0, 1.32, -0.203], [0.16, 1.539, -0.102], 0.022);
+    // Follow the convex gambeson rather than cutting through its middle.
+    tube("Spine2", hide, [-0.17, 1.1, -0.101], [-0.08, 1.22, -0.17], 0.022);
+    tube("Spine2", hide, [-0.08, 1.22, -0.17], [0, 1.32, -0.21], 0.022);
+    tube("Spine2", hide, [0, 1.32, -0.21], [0.082, 1.435, -0.196], 0.022);
+    tube("Spine2", hide, [0.082, 1.435, -0.196], [0.16, 1.539, -0.102], 0.022);
     loft(
       "Spine2",
       hood,
@@ -513,9 +524,9 @@ export function humanMesh(
         steel,
         [
           [0.17, 0.055, 0.06],
-          [0.212, 0.11, 0.12],
-          [0.265, 0.129, 0.134],
-          [0.312, 0.122, 0.125],
+          [0.212, 0.096, 0.11],
+          [0.265, 0.108, 0.128],
+          [0.312, 0.109, 0.123],
           [0.36, 0.097, 0.104],
         ],
         0,
@@ -524,9 +535,11 @@ export function humanMesh(
       for (let i = 0; i < 3; i++)
         loft(
           u,
-          i === 1 ? iron : steel,
+          steel,
           [
             [0.334 + i * 0.046, 0.107 - i * 0.009, 0.112 - i * 0.009],
+            [0.378 + i * 0.046, 0.103 - i * 0.009, 0.11 - i * 0.009],
+            [0.384 + i * 0.046, 0.106 - i * 0.009, 0.113 - i * 0.009],
             [0.39 + i * 0.046, 0.103 - i * 0.009, 0.11 - i * 0.009],
           ],
           0,
@@ -605,7 +618,7 @@ export function humanMesh(
     const x = sign * 0.143;
     loft(
       "UpperLeg" + s,
-      plate ? iron : hood,
+      plate ? steel : hood,
       [
         [0.508, 0.075, 0.081, -0.022],
         [0.596, 0.084, 0.096, -0.01],
@@ -646,7 +659,7 @@ export function humanMesh(
     tube(shin, plate ? iron : hide, [x, 0.42, 0], [x, 0.38, 0], 0.086, 0.092);
     loft(
       "Fot" + s,
-      belt,
+      plate ? iron : belt,
       [
         [0.004, 0, 0, -0.063],
         [0.005, 0.084, 0.152, -0.063],
@@ -658,6 +671,19 @@ export function humanMesh(
       ],
       x,
     );
+    // Overlapping steel lames over the toe and instep.
+    if (plate)
+      for (let j = 0; j < 4; j++)
+        oval(
+          "Fot" + s,
+          steel,
+          x,
+          0.06 + 0.013 * j,
+          -0.175 + 0.043 * j,
+          0.074 + 0.003 * j,
+          0.037,
+          0.065,
+        );
     oval("Fot" + s, plate ? steel : belt, x, 0.04, -0.11, 0.079, 0.043, 0.115);
   }
   if (!plate) {
