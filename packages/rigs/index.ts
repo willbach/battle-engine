@@ -1,3 +1,4 @@
+import { model } from "./mount";
 import visibility from "./occlusion.json";
 import { atlasU, atlasV, tile, maps } from "./textures";
 import * as T from "three";
@@ -17,43 +18,10 @@ function bytes(data: string) {
 const floats = (data: string) => new Float32Array(bytes(data).buffer);
 const humanBones = [...knight.names, "HemL", "HemR"];
 const joints = Object.fromEntries(humanBones.map((key, i) => [key, i]));
-function model(asset: typeof horse) {
-  const geo = new T.BufferGeometry();
-  for (const k of ["position", "normal", "color"] as const)
-    geo.setAttribute(k, new T.BufferAttribute(floats(asset[k]), 3));
-  geo.setAttribute("skinIndex", new T.BufferAttribute(bytes(asset.joint), 4));
-  geo.setAttribute(
-    "skinWeight",
-    new T.BufferAttribute(floats(asset.weight), 4),
-  );
-  geo.setIndex(
-    new T.BufferAttribute(new Uint16Array(bytes(asset.indices).buffer), 1),
-  );
-  // Smooth the horse across duplicated UV vertices, keeping hard edges.
-  const p = geo.attributes.position,
+function texturedMount() {
+  const geo = model(horse),
+    p = geo.attributes.position,
     n = geo.attributes.normal;
-  const groups = new Map<string, number[]>(),
-    normal = new T.Vector3(),
-    sum = new T.Vector3(),
-    v = new T.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    const key = [p.getX(i), p.getY(i), p.getZ(i)]
-      .map((x) => Math.round(x * 10000))
-      .join(",");
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(i);
-  }
-  const original = n.clone();
-  for (const ids of groups.values())
-    for (const i of ids) {
-      normal.fromBufferAttribute(original, i);
-      sum.copy(normal);
-      for (const j of ids)
-        if (i !== j && normal.dot(v.fromBufferAttribute(original, j)) > 0.06)
-          sum.add(v);
-      sum.normalize();
-      n.setXYZ(i, sum.x, sum.y, sum.z);
-    }
   // Project along the horse's flank in the bind pose. The skin carries
   // the coordinates with it during the gait.
   const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2);
@@ -97,7 +65,7 @@ const armies = [
     humanMesh(false, joints, "plate"),
     humanMesh(true, joints, "plate"),
   ],
-  mount = model(horse);
+  mount = texturedMount();
 const clips = {
   Idle: floats(horse.clips.Idle),
   Walk: floats(horse.clips.Walk),
@@ -114,7 +82,7 @@ const crossbows = [
 // Bake contact shading into the shared vertex tint once. The rest-pose
 // occlusion follows skinning. It does not depend on the camera or army size.
 mount.name = "Horse";
-for (const mesh of [...armies, ...bows, ...crossbows, mount]) {
+function shadeMesh(mesh: T.BufferGeometry) {
   const levels = bytes(visibility[mesh.name as keyof typeof visibility]);
   const c = mesh.attributes.color;
   if (levels.length !== c.count)
@@ -123,6 +91,20 @@ for (const mesh of [...armies, ...bows, ...crossbows, mount]) {
     const v = levels[i] / 255;
     c.setXYZ(i, c.getX(i) * v, c.getY(i) * v, c.getZ(i) * v);
   }
+}
+for (const mesh of [...armies, ...bows, ...crossbows, mount]) shadeMesh(mesh);
+// Each variant is shared by all soldiers on a side. Only build requested kits.
+function uniform(enemy: boolean, kit: string, id: number) {
+  const type =
+    kit === "bow" ? "bow" : kit === "crossbow" ? "crossbow" : "plate";
+  const pool = type === "bow" ? bows : type === "crossbow" ? crossbows : armies;
+  const slot = +enemy + 2 * (Math.imul(id, 0x9e3779b1) >>> 30);
+  if (!pool[slot]) {
+    const mesh = humanMesh(enemy, joints, type, slot >> 1);
+    shadeMesh(mesh);
+    pool[slot] = mesh;
+  }
+  return pool[slot];
 }
 const tau = 2 * Math.PI;
 function sample(track: number[][], t: number, out: Float32Array, loop = false) {
@@ -166,7 +148,7 @@ const src = new T.Vector3(),
   e = new T.Euler();
 const identity = new T.Matrix4();
 const armor = new T.MeshStandardMaterial({ vertexColors: true, ...maps });
-const coats = [0xffffff, 0xdfbdb1, 0x927c77, 0xebd2bc].map(
+const coats = [0xffffff, 0xe9aa88, 0x786a68, 0xf8d9ba, 0x564f4b, 0xc2a099].map(
   (color) => new T.MeshStandardMaterial({ color, vertexColors: true, ...maps }),
 );
 function make(scene: T.Scene, animal: boolean) {
@@ -341,13 +323,11 @@ export class RigPool {
     for (let i = 0; i < this.ridden; i++) this.horses[i].visible = false;
     this.used = this.ridden = 0;
   }
-  soldier(root: T.Matrix4, enemy: boolean, kit = "") {
+  soldier(root: T.Matrix4, enemy: boolean, kit = "", id = 0) {
     if (!this.scene.isScene || this.used >= this.cap) return;
     const i = this.used++,
       s = (this.people[i] ??= new Soldier(this.scene));
-    s.mesh.geometry = (
-      kit === "bow" ? bows : kit === "crossbow" ? crossbows : armies
-    )[+enemy];
+    s.mesh.geometry = uniform(enemy, kit, id);
     s.mesh.visible = true;
     s.mesh.matrix.copy(root);
     s.mesh.matrixWorldNeedsUpdate = true;
@@ -363,7 +343,7 @@ export class RigPool {
   ) {
     const i = this.ridden++,
       mesh = (this.horses[i] ??= make(this.scene, true));
-    mesh.material = coats[id & 3];
+    mesh.material = coats[(Math.imul(id, 0x45d9f3b) >>> 16) % coats.length];
     mesh.visible = true;
     mesh.matrix.copy(root);
     mesh.matrixWorldNeedsUpdate = true;

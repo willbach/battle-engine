@@ -103,7 +103,7 @@ function torso(cloth, archer) {
   }
   return kit;
 }
-function shield(cloth, english) {
+function shield(cloth, english, pattern) {
   // A continuous heater shield outline avoids steps along the rim.
   function face(w, h, d, z, tint) {
     const path = new T.Shape();
@@ -126,7 +126,17 @@ function shield(cloth, english) {
     face(0.287, 0.352, 0.009, -0.031, cloth),
   ];
   kit.push(block(leather, 0, 0, 0.033, 0.067, 0.5, 0.036));
-  if (english)
+  const paint = english ? linen : gold;
+  if (pattern === 1) {
+    kit.push(block(paint, 0, 0.1, -0.035, 0.535, 0.092, 0.008));
+    for (const x of [-0.11, 0, 0.11])
+      kit.push(round(paint, x, -0.036, -0.036, 0.031, 0.031, 0.005));
+  } else if (pattern === 2) {
+    for (const sign of [-1, 1])
+      kit.push(
+        block(paint, 0, 0.062, -0.035, 0.064, 0.607, 0.008, 0, sign * 0.74),
+      );
+  } else if (english)
     kit.push(
       block(linen, 0, 0.041, -0.034, 0.098, 0.672, 0.006),
       block(linen, 0, 0.12, -0.034, 0.55, 0.098, 0.006),
@@ -186,8 +196,8 @@ export function createFigures(scene) {
     flatShading: false,
   });
   const kit = new T.MeshStandardMaterial({ ...maps, vertexColors: true });
-  function painted(cloth, english) {
-    const shapes = shield(cloth, english);
+  function painted(cloth, english, pattern) {
+    const shapes = shield(cloth, english, pattern);
     for (const [i, g] of shapes.entries()) {
       if (i < 2) {
         const { position: p, uv } = g.attributes;
@@ -217,7 +227,11 @@ export function createFigures(scene) {
   const armies = [0x285979, 0x9d3025].map((c, i) => ({
     foot: part(torso(c, false)),
     archer: part(torso(c, true)),
-    shield: painted(c, !i),
+    shield: [
+      painted(c, !i, 0),
+      painted(i ? 0x742728 : 0x273c5c, !i, 1),
+      painted(i ? 0x964732 : 0x376771, !i, 2),
+    ],
     horse: part(horse(c)),
     fallen: part([
       ...torso(c, false),
@@ -330,8 +344,14 @@ export function createFigures(scene) {
       pos.setXYZ(
         i,
         sign *
-          (0.09 + 0.312 * Math.sin(t * 1.52) + 0.009 * Math.sin(24 * z) * t),
-        0.046 - 0.505 * t * t + 0.115 * t ** 4 * (z * 2) ** 4,
+          (0.09 +
+            0.033 * Math.max(0, (z - 0.18) / 0.35) * Math.sin(Math.PI * t) +
+            0.312 * Math.sin(t * 1.52) +
+            0.009 * Math.sin(24 * z) * t),
+        0.046 +
+          0.112 * Math.max(0, (z - 0.18) / 0.35) * (1 - t * t) -
+          0.505 * t * t +
+          0.115 * t ** 4 * (z * 2) ** 4,
         z,
       );
     }
@@ -520,6 +540,7 @@ export function createFigures(scene) {
           root,
           !!side,
           kind === 2 ? "bow" : kind === 10 ? "crossbow" : "",
+          id,
         )
       : undefined;
     capture.sample(phase, run, 1 - action / 0.4, id);
@@ -828,15 +849,15 @@ export function createFigures(scene) {
           0.033 * stride;
         arm(-1, mounted ? -0.22 : -0.28, guard, -0.35 - 0.084 * parry);
         place(
-          army.shield,
+          army.shield[(Math.imul(id, 0x85ebca6b) >>> 16) % 3],
           -0.269,
           guard + lift,
           -0.425 - 0.084 * parry,
           -0.15,
           0.42 + 0.13 * bias - 0.18 * parry,
           -0.124 * parry + 0.072 * variant,
-          mounted ? 0.75 : 0.86,
-          mounted ? 0.74 : 0.84,
+          (mounted ? 0.75 : 0.86) + 0.05 * variant,
+          (mounted ? 0.74 : 0.84) + 0.06 * bias,
           1,
         );
       } else arm(-1, -0.35, 1.14, -0.27);

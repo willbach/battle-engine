@@ -56,3 +56,23 @@ cf56db43157acc3d200b3d4215523f54d354a8926bea67e1f6c8031bd335ba7e  01.bvh
 Download the 1K diffuse and OpenGL normal JPGs from [Sparse Grass](https://polyhaven.com/a/sparse_grass) and [Farm Soil](https://polyhaven.com/a/farm_soil) by Amal Kumar (Poly Haven, CC0). Save them as `sparse_grass_Diffuse.jpg`, `sparse_grass_nor_gl.jpg`, `farm_soil_Diffuse.jpg` and `farm_soil_nor_gl.jpg`. Run `node scripts/pack-ground.mjs <directory>` with FFmpeg on the path. This writes the luminance and two normal components to `ground.json`. Both renderers share these maps. The primary UVs keep the map colors. The second UVs repeat the surface detail every 4.2 units.
 
 The ground cover uses one instance batch with a maximum of 1,600 clumps. The patch follows the camera target in two-unit steps. Each cell has a fixed seed. The renderer hides the batch at a distance of 46 units. Ground cover does not affect the simulation.
+
+## Close figure checks
+
+The renderer selects a uniform from the soldier ID. It shares each uniform across soldiers on the same side. Each kit has four styles. Shield designs and horse colors use separate selections. These details do not change the simulation. The designs are illustrative. They do not identify historical owners.
+
+The horse mesh and the lighting bake use the same bind pose. The generator splits long edges and blends the four strongest bone weights at each new vertex. Run the occlusion bake above after changes to the horse or a uniform. Run `node --test tests/figures.test.mjs` to check vertex counts, weights, bone indices and the lighting data.
+
+### Measure Agincourt with 25,000 soldiers
+
+Run these commands from the repository root with Chrome installed. Run each test separately.
+
+```sh
+npm run bundle:engine
+node scripts/agincourt-camera.mjs test-results/follow
+BATTLE_CAMERA=fixed node scripts/agincourt-camera.mjs test-results/fixed
+```
+
+The test changes troop counts only in the test browser. The default camera follows the action. The fixed camera stays at the opening cavalry position. Units can move out of the picture. Set `BATTLE_DIST` to a directory that contains a standalone copy of agincourt.html to compare another build.
+
+Each test saves screenshots and sample.json. The renderedFPS value counts browser refresh intervals with WebGL drawing on the main canvas. It excludes empty callbacks and offscreen passes. It measures application rendering. It cannot detect frames that the display compositor drops. The p95FrameMs value is the 95th percentile of intervals between these frames. The test records simulation ticks and changes to the battle report separately.

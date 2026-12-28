@@ -7,6 +7,7 @@ export function humanMesh(
   red: boolean,
   joints: Record<string, number>,
   kit: "bow" | "crossbow" | "plate",
+  style = 0,
 ) {
   const p: number[] = [],
     n: number[] = [],
@@ -18,17 +19,38 @@ export function humanMesh(
   const plate = kit === "plate",
     cross = kit === "crossbow",
     mail = 0x696b6c;
-  const wool = red ? 0x884735 : 0x3d5861,
+  const wool = (
+      red
+        ? [0x884735, 0x74312b, 0x914f37, 0x643a39]
+        : [0x3d5861, 0x364459, 0x536869, 0x3c4651]
+    )[style],
     trim = red ? 0xd4a45f : 0xd9c899,
     hood = red ? 0x66302a : 0x1e3949;
-  const steel = 0xb6b8b8,
+  const steel = [0xb6b8b8, 0x888f95, 0xc0b7a7, 0x999ea3][style],
     iron = 0x48525c,
-    belt = 0x46291e,
+    belt = [0x46291e, 0x271f1a, 0x623824, 0x35281d][style],
     hide = 0x835337,
     brass = 0xcb9344;
   function add(g: T.BufferGeometry, bone: string, color: number, hem = false) {
     // Keep the entire visor, sights and hinges in the same head space.
     if (bone === "Head") {
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i),
+          z = pos.getZ(i);
+        const crown = T.MathUtils.smoothstep(y, 1.77, 1.94);
+        const brim = !plate && y >= 1.75 && y < 1.78 && color === steel;
+        const scale = brim ? [1, 0.8, 1.09, 0.92][style] : 1;
+        const snout = plate ? T.MathUtils.smoothstep(-z, 0.15, 0.25) : 0;
+        pos.setXYZ(
+          i,
+          pos.getX(i) * scale,
+          y + crown * [0, 0.046, -0.034, 0.022][style],
+          z * scale -
+            snout * [0, 0.048, -0.018, 0.021][style] +
+            crown * [0, 0.019, -0.017, 0.006][style],
+        );
+      }
       g.translate(0, -1.58, 0)
         .scale(plate ? 0.84 : 0.91, 0.94, 0.94)
         .translate(0, 1.58, 0);
@@ -84,7 +106,11 @@ export function humanMesh(
     rz: number,
   ) {
     add(
-      new T.SphereGeometry(1, rx > 0.08 ? 16 : 8, rx > 0.08 ? 10 : 5)
+      new T.SphereGeometry(
+        1,
+        rx > 0.08 ? 12 : rx < 0.014 ? 6 : 8,
+        rx > 0.08 ? 8 : rx < 0.014 ? 3 : 5,
+      )
         .scale(rx, ry, rz)
         .translate(x, y, z),
       b,
@@ -150,7 +176,7 @@ export function humanMesh(
       vertices: number[] = [],
       triangles: number[] = [],
       coords: number[] = [];
-    const count = fold ? 32 : arm ? 16 : bone === "Head" ? 32 : 24;
+    const count = arm ? 12 : fold ? 32 : bone === "Head" ? 28 : 20;
     for (const [j, [height, width, depth, z = 0]] of rows.entries()) {
       // Duplicate the seam for UVs, then join its normals below.
       for (let k = 0; k <= count; k++) {
@@ -161,7 +187,12 @@ export function humanMesh(
         const a = (k * 2 * Math.PI) / count;
         const ripple =
           fold *
-          (Math.sin(8 * a + height * 2) + 0.4 * Math.cos(5 * a - height * 6));
+          (Math.sin(8 * a + height * 2 + style) +
+            0.55 * Math.cos(5 * a - height * 6) +
+            0.4 * Math.sin(11 * a + height * 10 + style) +
+            (hem
+              ? 0
+              : 0.65 * Math.sin(height * 76 + 2 * Math.cos(a * 3 + style))));
         const x = (width + ripple) * Math.sin(a),
           Z = z + (depth + ripple) * Math.cos(a);
         // A raised centre line catches light along the breastplate and greaves.
@@ -224,7 +255,7 @@ export function humanMesh(
     ],
     0,
     0,
-    0.009,
+    0.012,
     true,
   );
   loft(
@@ -236,7 +267,7 @@ export function humanMesh(
     ],
     0,
     0,
-    0.009,
+    0.012,
     true,
   );
   loft(
@@ -255,7 +286,7 @@ export function humanMesh(
     ],
     0,
     0,
-    plate ? 0 : 0.004,
+    plate ? 0 : 0.007,
   );
   panel(belt, 1.076, 0.065, 0.211, 0.21, 0.8);
   add(
@@ -264,6 +295,25 @@ export function humanMesh(
     brass,
   );
   if (plate) {
+    if (style === 1 || style === 3) {
+      // A fitted cloth covering over the breastplate.
+      loft(
+        "Spine2",
+        wool,
+        [
+          [1.1, 0.207, 0.168],
+          [1.16, 0.205, 0.194],
+          [1.29, 0.237, 0.226, -0.01],
+          [1.396, 0.259, 0.238, -0.012],
+          [1.454, 0.262, 0.226, -0.01],
+          [1.518, 0.249, 0.172],
+          [1.553, 0.176, 0.145],
+        ],
+        0,
+        0,
+        0.005,
+      );
+    }
     // Rolled collar and a narrow articulated waist below the cuirass.
     loft("Spine2", iron, [
       [1.496, 0.224, 0.165],
@@ -397,8 +447,8 @@ export function humanMesh(
     oval("Head", hood, 0, 1.689, 0.015, 0.133, 0.178, 0.141);
     // Shape cheekbones, brow, eye sockets and jaw under the kettle hat.
     // The local forward direction is negative Z.
-    const flesh = red ? 0xb67c59 : 0xca936c,
-      beard = red ? 0x3c2920 : 0x513425;
+    const flesh = [0xc28b6a, 0xb47c5b, 0xd19c7e, 0xab7052][style],
+      beard = [0x513425, 0x34251e, 0x936445, 0x533023][style];
     loft("Head", flesh, [
       [1.579, 0.032, 0.043, -0.092],
       [1.592, 0.066, 0.074, -0.075],
@@ -411,14 +461,15 @@ export function humanMesh(
       [1.745, 0.111, 0.111, -0.042],
       [1.792, 0.11, 0.103, -0.041],
     ]);
-    loft("Head", beard, [
-      [1.563, 0.009, 0.012, -0.12],
-      [1.579, 0.059, 0.055, -0.099],
-      [1.6, 0.083, 0.086, -0.073],
-      [1.624, 0.095, 0.094, -0.06],
-      [1.633, 0.098, 0.089, -0.057],
-    ]);
-    const nose = 0xc48965;
+    if (style !== 1)
+      loft("Head", beard, [
+        [1.563, 0.009, 0.012, -0.12],
+        [1.579, 0.059, 0.055, -0.099],
+        [1.6, 0.083, 0.086, -0.073],
+        [1.624, 0.095, 0.094, -0.06],
+        [1.633, 0.098, 0.089, -0.057],
+      ]);
+    const nose = flesh;
     loft("Head", nose, [
       [1.664, 0.007, 0.012, -0.159],
       [1.671, 0.017, 0.024, -0.163],
@@ -431,7 +482,7 @@ export function humanMesh(
     for (const sign of [-1, 1]) {
       const x = sign * 0.042;
       oval("Head", 0x905940, x, 1.709, -0.131, 0.026, 0.014, 0.009);
-      oval("Head", 0xdac6a7, x, 1.707, -0.139, 0.016, 0.0058, 0.004);
+      oval("Head", 0xb29b84, x, 1.707, -0.139, 0.017, 0.0047, 0.004);
       oval("Head", 0x30271e, x, 1.707, -0.142, 0.0054, 0.0056, 0.002);
       oval("Head", 0xd9c298, x - 0.001, 1.709, -0.144, 0.0015, 0.0013, 0.0009);
       tube(
@@ -454,6 +505,8 @@ export function humanMesh(
       );
       oval("Head", nose, sign * 0.013, 1.672, -0.162, 0.01, 0.007, 0.011);
       oval("Head", 0x583228, sign * 0.011, 1.668, -0.17, 0.004, 0.002, 0.003);
+      oval("Head", flesh, sign * 0.051, 1.683, -0.132, 0.033, 0.016, 0.012);
+      if (style === 1) continue;
       tube(
         "Head",
         beard,
@@ -517,6 +570,7 @@ export function humanMesh(
       ],
       0,
       sign,
+      plate ? 0 : 0.004,
     );
     if (plate) {
       loft(
@@ -532,7 +586,21 @@ export function humanMesh(
         0,
         sign,
       );
-      for (let i = 0; i < 3; i++)
+      if (style === 2 || style === 3) {
+        oval(u, iron, sign * 0.275, 1.54, -0.117, 0.085, 0.085, 0.017);
+        oval(
+          u,
+          style === 2 ? brass : steel,
+          sign * 0.275,
+          1.54,
+          -0.129,
+          0.071,
+          0.071,
+          0.015,
+        );
+        oval(u, iron, sign * 0.275, 1.54, -0.144, 0.019, 0.019, 0.009);
+      }
+      for (let i = 0; i < (style === 1 ? 2 : 3); i++)
         loft(
           u,
           steel,
@@ -740,5 +808,6 @@ export function humanMesh(
   g.setAttribute("skinIndex", new T.Uint8BufferAttribute(bones, 4));
   g.setIndex(ix);
   g.name = plate ? "Knight" : cross ? "Crossbowman" : "Longbowman";
+  if (style) g.name += style;
   return g;
 }

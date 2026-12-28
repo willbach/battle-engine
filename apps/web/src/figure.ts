@@ -499,7 +499,7 @@ export class Figures {
     // Vary the arc across successive blows without restarting a clip.
     const line = 0.68 * bias + 0.32 * sin(time * 1.86 + phase[p.id] * PI);
     const rig = p.rigged
-      ? this.rigs.soldier(this.root, p.enemy, p.kit ?? p.weapon)
+      ? this.rigs.soldier(this.root, p.enemy, p.kit ?? p.weapon, p.id)
       : undefined;
     this.capture.sample(a, p.run, p.attackPhase ?? 0, p.id);
     const markers = this.capture.gait,

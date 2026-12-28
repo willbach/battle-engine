@@ -1,3 +1,4 @@
+import { model } from "../packages/rigs/mount";
 // Orthographic depth maps from uniformly distributed directions approximate
 // the visible hemisphere at each vertex. Run offline when a mesh changes.
 import * as T from "three";
@@ -87,27 +88,10 @@ function bake(g: T.BufferGeometry) {
 }
 const data: Record<string, string> = {};
 for (const kit of ["plate", "bow", "crossbow"] as const) {
-  const mesh = humanMesh(false, joints, kit);
-  data[mesh.name] = bake(mesh);
+  for (let style = 0; style < 4; style++) {
+    const mesh = humanMesh(false, joints, kit, style);
+    data[mesh.name] = bake(mesh);
+  }
 }
-const mount = new T.BufferGeometry();
-for (const name of ["position", "normal"] as const)
-  mount.setAttribute(
-    name,
-    new T.BufferAttribute(
-      new Float32Array(
-        Uint8Array.from(Buffer.from(horse[name], "base64")).buffer,
-      ),
-      3,
-    ),
-  );
-mount.setIndex(
-  new T.BufferAttribute(
-    new Uint16Array(
-      Uint8Array.from(Buffer.from(horse.indices, "base64")).buffer,
-    ),
-    1,
-  ),
-);
-data.Horse = bake(mount);
+data.Horse = bake(model(horse));
 writeFileSync("packages/rigs/occlusion.json", JSON.stringify(data) + "\n");
