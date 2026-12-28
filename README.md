@@ -2,22 +2,13 @@
 
 Command an army or watch two AI commanders fight at **Agincourt**. A Rust simulation runs in a Web Worker through WebAssembly. Three.js draws the battle in 3D. A 2D map gives you a view of the whole field.
 
-## Play the demo
+**[Play Agincourt in 3D](https://willbach.github.io/battle-engine/)** · [Open the 2D map](https://willbach.github.io/battle-engine/agincourt.html?flat=1)
 
-Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Battle Atlas checkout.
+Play in your browser without installing anything. Choose **Watch battle** to see both armies fight, or pick England or France and press **Start** to take command.
 
-```sh
-git clone https://github.com/willbach/battle-engine.git
-cd battle-engine
-npm ci
-npm run demo
-```
+## Your first battle
 
-The first build opens [Agincourt in 3D](http://127.0.0.1:4173/engine/agincourt.html). If the browser stays closed, open the address in the terminal and append `/engine/agincourt.html`. Use the [2D map](http://127.0.0.1:4173/engine/agincourt.html?flat=1) on slower devices. Stop the server with Ctrl+C. Run `npm run preview` to serve the same build again.
-
-### Your first battle
-
-Choose **Watch battle** to let both armies fight. Select **Follow action** to track the fighting. To give orders yourself, select **Reset**, choose England or France under **Command**, then press **Start**.
+Select **Follow action** to track the fighting in 3D. Use **Reset** to switch sides or restart the battle.
 
 | Army | Demo strength | Try this |
 | --- | ---: | --- |
@@ -33,6 +24,19 @@ France must hold the objective alone for 10 consecutive seconds within 150 secon
 | W A S D or arrow keys | Pan. Hold Shift to move faster. |
 | Q / E, R / F, Z / X | Orbit, tilt and zoom. The wheel also zooms. |
 | **Pause** / **Resume** | Stop or continue the simulation. |
+
+## Run locally
+
+Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Battle Atlas checkout.
+
+```sh
+git clone https://github.com/willbach/battle-engine.git
+cd battle-engine
+npm ci
+npm run demo
+```
+
+The first build opens [Agincourt in 3D](http://127.0.0.1:4173/engine/agincourt.html). If the browser stays closed, open the address in the terminal and append `/engine/agincourt.html`. Use the [2D map](http://127.0.0.1:4173/engine/agincourt.html?flat=1) on slower devices. Stop the server with Ctrl+C. Run `npm run preview` to serve the same build again.
 
 ## Other ways to run Fieldwork
 
