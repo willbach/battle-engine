@@ -1,0 +1,36 @@
+{
+  "name": "battle-engine",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "preview": "vite preview --host 127.0.0.1",
+    "dev": "vite --host 127.0.0.1",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "build": "npm run build:wasm && tsc --noEmit && vite build && npm run bundle:engine",
+    "bundle:engine": "node scripts/build-engine.mjs",
+    "benchmark:browser": "node scripts/browser-bench.mjs",
+    "build:defenses": "node scripts/build-defenses.mjs",
+    "test:defenses": "node --test tests/defenses.test.mjs",
+    "build:arsenal": "node scripts/build-arsenal.mjs",
+    "test:arsenal": "node --test tests/arsenal.test.mjs",
+    "test:engine": "node scripts/check-browser-engine.mjs",
+    "test": "npm run build:wasm && bash scripts/test-rust.sh && node --test tests/wasm.test.mjs",
+    "test:browser": "playwright test",
+    "setup:rust": "bash scripts/setup-rust.sh",
+    "format": "prettier --write apps/web/src packages/protocol tests docs *.ts *.json README.md && bash scripts/format-rust.sh"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/three": "^0.180.0",
+    "prettier": "^3.9.6",
+    "typescript": "^5.9.2",
+    "vite": "^6.1.0"
+  }
+}

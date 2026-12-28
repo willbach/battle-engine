@@ -1,0 +1,7 @@
+[workspace]
+members = ["crates/battle-core", "crates/battle-wasm"]
+resolver = "2"
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

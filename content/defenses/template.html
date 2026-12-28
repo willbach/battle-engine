@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Armor and shields · Battle Atlas</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f2e9;color:#173b35;font:16px/1.5 system-ui;margin:0}header,main{padding:18px max(5%,(100% - 1120px)/2)}header{display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:#173b35;color:white}header a{color:inherit}a{color:#196b61}header b{margin-right:auto}h1,h2{font:normal clamp(32px,5vw,56px) Georgia,serif;margin:16px 0}h2{font-size:30px}small{font-weight:bold;letter-spacing:.08em;text-transform:uppercase}input,select,button{font:inherit;padding:9px;color:inherit;background:white;border:1px solid #c1c9be;border-radius:4px;min-width:0}button{cursor:pointer}nav{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px}section{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:12px}#list{max-height:64vh;overflow:auto}#list button{width:100%;border:0;border-bottom:1px solid #ded9ce;display:block;text-align:left;background:transparent}#list button[aria-pressed=true]{background:#dce7dc}#list span{display:block;font-size:.84em}aside{background:white;padding:22px;border-radius:8px;align-self:start}aside div{display:grid;grid-template-columns:75px 1fr 33px;align-items:center;gap:12px}meter{width:100%}#study{padding:16px;background:#e6e9dc;border-radius:8px;margin:12px 0}#study select{max-width:100%}#study label{display:block;margin:6px 0}#result{color:#184339;font-size:18px}aside{min-width:0}#total{margin-top:16px}p{max-width:85ch} @media(max-width:700px){nav{grid-template-columns:1fr 1fr}section{grid-template-columns:1fr}#list{max-height:32vh}header{font-size:14px;gap:10px}}
+</style>
+<header><b>Battle Atlas</b><a href="weapons.html">Weapons</a><a href="defenses.csv" download>CSV</a><a href="defenses.json" download>JSON</a></header>
+<main><small>Personal equipment · Through 1899</small><h1>Armor and shields</h1>
+<p>Choose an item to see how it responds to each attack. Ratings are game estimates. A linked object illustrates the type. It does not validate the ratings or prove use by a particular army.</p>
+<nav><input id="q" type="search" placeholder="Name, alias or ID" aria-label="Search"><select id="slot" aria-label="Slot"></select><select id="region" aria-label="Region"></select><select id="material" aria-label="Construction"></select></nav>
+<div id="study" hidden><small>Test a hit · Battle engine</small>
+<label>Weapon <select id="weapon"></select></label>
+<label id="distance">Range <input type="range" min="0" max="100" value="30" id="yards"> <output id="reading"></output></label>
+<label id="direction"><input type="checkbox" id="rear"> From behind</label>
+<strong id="result" aria-live="polite"></strong>
+<div>Expected damage prevented by this item alone on an otherwise unprotected target. This assumes a hit without formation support. The model averages across exposed areas.</div></div>
+<div id="total" aria-live="polite"></div><section><div id="list"></div><aside id="detail"></aside></section>
+<script>
+const data=/*DATA*/,all=data.items,$=id=>document.getElementById(id);
+function add(el,tag,text){const child=document.createElement(tag);child.textContent=text;el.append(child);return child}
+const norm=v=>v.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+for(const field of ["slot","region","material"]){const box=$(field);box.add(new Option('All '+field+'s',''));for(const s of [...new Set(all.map(w=>w[field]))].sort())box.add(new Option(s,s));box.onchange=render}
+let selected,api,weapons;
+function study(){
+ if(!api)return;
+ $("study").hidden=!selected;
+ if(!selected)return;
+ const w=weapons[Number($("weapon").value)],s=w.stats;
+ $("direction").hidden=selected.slot!=="shield";
+ $("distance").hidden=!s.range;
+ const distance=s.range?Math.round(s.range*Number($("yards").value))/100:0;
+ $("reading").textContent=distance+" yd";
+ const stop=api.item_reduction(selected.key,w.key,distance,$("rear").checked?1:0);
+ $("result").textContent=stop<0?"Outside the model range":selected.name+" vs "+w.name+" · "+s.impact+" · "+(stop*100).toFixed(1)+"% prevented";
+}
+async function loadStudy(){
+ const [raw,wasm]=await Promise.all([fetch("weapons.json").then(r=>r.json()),fetch("fieldwork/battle-32000.wasm").then(r=>r.arrayBuffer())]);
+ const engine=await WebAssembly.instantiate(wasm);
+ if(!engine.instance.exports.item_reduction)return;
+ weapons=raw.weapons;
+ weapons.forEach((w,i)=>$("weapon").add(new Option(w.name,i,false,w.id==="english-longbow")));
+ api=engine.instance.exports;
+ for(const id of ["weapon","yards","rear"])$(id).oninput=study;
+ study()
+}
+function show(w,b){
+selected=w;study();
+const d=$("detail"); d.replaceChildren();if(!w)return;
+$("list").querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');
+add(d,"small",w.slot+" / "+w.material);add(d,"h2",w.name);add(d,"span",[w.region,...w.aliases].join(" · "));
+add(d,"p",w.coverage+"% "+(w.slot==="shield"?"front coverage":"zone coverage")+" · "+w.burden+" load points");
+add(d,"small","Resistance on covered area / 100");
+data.attacks.forEach((s,i)=>{const r=add(d,'div','');add(r,'span',s);const m=add(r,'meter','');m.max=100;m.value=w.resistance[i];add(r,'span',m.value)});
+add(d,"p","Higher resistance reduces damage. Weapon penetration, distance and exposed areas affect the result.");
+if(w.source)add(d,"a","Institutional reference ↗").href=w.source;else add(d,"strong","Needs historical review");
+}
+function render(){
+const rows=all.filter(w=>["slot","material","region"].every(k=>!$(k).value||$(k).value===w[k])&&norm([w.name,w.id,...w.aliases].join(" ")).includes(norm($("q").value)));
+$("total").textContent=rows.length+" of "+all.length+" items";const list=$("list");list.replaceChildren();list.scrollTop=0;
+for(const w of rows){const b=add(list,"button",w.name);add(b,"span",w.slot+" · "+w.region+" · "+w.material);b.onclick=()=>show(w,b)}
+show(rows[0],list.firstChild)}
+$("q").oninput=render;render();if(location.protocol.startsWith("http"))loadStudy().catch(()=>{$("study").hidden=true})
+</script></main></html>

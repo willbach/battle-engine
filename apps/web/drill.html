@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fieldwork · Unit studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #172328;
+        color: #f5eddb;
+        font:
+          14px Inter,
+          sans-serif;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+      }
+      header,
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        padding: 24px 4%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: linear-gradient(#111c22ea, transparent);
+      }
+      header {
+        top: 0;
+        align-items: start;
+        justify-content: space-between;
+      }
+      footer {
+        bottom: 0;
+        background: linear-gradient(transparent, #10191ddd 26%);
+        padding-top: 55px;
+      }
+      small,
+      a {
+        color: #eed49b;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font:
+          600 12px Inter,
+          sans-serif;
+        text-decoration: none;
+      }
+      h1 {
+        font:
+          500 clamp(26px, 4vw, 48px) Georgia,
+          serif;
+        margin: 8px 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: #17242ceb;
+        color: inherit;
+        padding: 11px 15px;
+        border: 1px solid #637578;
+        border-radius: 6px;
+        font: inherit;
+      }
+      button:hover,
+      select:hover {
+        border-color: #f1ce88;
+      }
+      button {
+        background: #e5c285;
+        color: #15232b;
+        min-width: 76px;
+      }
+      input {
+        flex: 1;
+        min-width: 90px;
+        accent-color: #e5c285;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+      p {
+        color: #becdcf;
+        margin: 6px 0;
+        font-size: 13px;
+      }
+      @media (max-width: 680px) {
+        header,
+        footer {
+          gap: 7px;
+          padding: 14px;
+        }
+        button,
+        select {
+          padding: 9px;
+          font-size: 12px;
+        }
+        p {
+          max-width: 230px;
+        }
+        footer {
+          padding-top: 42px;
+        }
+        input {
+          flex-basis: 65%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <header>
+      <div>
+        <small>Fieldwork &nbsp; / &nbsp; Unit studio</small>
+        <h1></h1>
+        <p>Drag to orbit · Scroll to zoom</p>
+        <p id="note"></p>
+      </div>
+      <nav>
+        <a href="/character-credits.txt" target="_blank" rel="noopener"
+          >Credits ↗</a
+        >
+        · <a href="/">Battlefield ↗</a>
+      </nav>
+    </header>
+    <footer>
+      <select id="view" aria-label="View">
+        <option value="solo">Individual</option>
+        <option value="formation">Formation</option>
+      </select>
+      <select id="unit" aria-label="Unit"></select
+      ><select id="action" aria-label="Movement"></select>
+      <button id="play">Pause</button
+      ><select id="speed" aria-label="Playback speed">
+        <option value=".25">¼ speed</option>
+        <option value=".5">½ speed</option>
+        <option value="1" selected>1× speed</option>
+      </select>
+      <input
+        type="range"
+        min="0"
+        max="4"
+        step=".001"
+        value="0"
+        aria-label="Time"
+      /><output>0.00 s</output>
+    </footer>
+    <script type="module" src="/src/drill.ts"></script>
+  </body>
+</html>

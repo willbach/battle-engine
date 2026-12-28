@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gun lines across seven battlefields</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ee;color:#192f34;font:15px/1.5 system-ui;margin:0}
+main{max-width:1070px;margin:auto;padding:5vw 4vw}h1,h2{font:normal clamp(31px,5vw,54px)/1.07 Georgia;margin:14px 0}
+h2{font-size:27px;margin-top:35px}small,label{font-size:11px;letter-spacing:1.6px;font-weight:bold;text-transform:uppercase}
+p{max-width:75ch;color:#495c60}select{font:600 15px system-ui;color:inherit;padding:10px;max-width:100%;border:1px solid #aeb9b5;background:white}
+header,.key{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.key{margin:24px 0 7px;font-size:13px;font-weight:600}.a{color:#00695e}.b{color:#a4411b}
+.line{display:grid;grid-template-columns:170px auto 80px;gap:15px;align-items:center;border-top:1px solid #cfd7d0;padding:13px 0;font-weight:550}
+.bar{display:flex;background:#d1d2c9;color:white;font-size:13px;font-variant-numeric:tabular-nums;position:relative}
+.bar:after{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #fff9}
+.bar span{padding:5px 0;text-align:center;background:#08776c;min-width:0}.bar span+span{background:#b24c22}
+.delta{text-align:right;font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #cfd7d0}th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:#f7f5ee}
+th{font-size:12px}a{color:#00695e}footer{margin-top:24px;border-top:1px solid #aeb9b5;padding-top:18px}
+@media(max-width:610px){.line{grid-template-columns:auto 68px;gap:5px}.bar{grid-area:2/1/3/3}header{align-items:flex-start;flex-direction:column}.key{gap:4px}main{padding:24px 5vw}}
+</style>
+<main>
+<small>Battle engine &nbsp; / &nbsp; Terrain trials</small>
+<h1>Gun lines across seven battlefields</h1>
+<p>Each trial uses the same seed and starting positions on every field. The armies switch ends for a second battle. Snow and crosswind stay constant.</p>
+<header><label for="scenario">Deployment</label><select id="scenario">
+<option value="combined">All four matched deployments</option>
+<optgroup label="Matched pikes and leaders">
+<option value="matched">240 gunmen · right cluster</option><option value="matched-five">300 gunmen · right cluster</option>
+<option value="matched-center">240 gunmen · center cluster</option><option value="matched-left">240 gunmen · left cluster</option></optgroup>
+<optgroup label="Other trials">
+<option value="original">300 against 240 · original</option><option value="five">300 each · original leaders</option>
+<option value="four">240 each · original leaders</option><option value="reverse-command">300 each · reversed command</option>
+<option value="guns-command">300 each · gun leaders</option><option value="five-pikes">300 each · pike leaders</option>
+<option value="four-pikes">240 each · pike leaders</option><option value="center">240 each · center, different pikes</option>
+<option value="mirror">Identical distributed lines</option></optgroup></select></header>
+<p id="note"></p>
+<div class="key"><span class="a">■ A · Distributed</span><span class="b" id="legend"></span><span>Change in A wins vs flat</span></div>
+<div id="bars" aria-live="polite"></div>
+<h2>Starting position and changes of winner</h2>
+<p id="position"></p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>A wins from +Z</th><th>A wins from −Z</th><th>A → B</th><th>B → A</th><th>Draws</th><th>At limit</th><th>Mean duration</th></tr></thead><tbody id="ends"></tbody></table></div>
+<h2>The first minute</h2>
+<p>Each pair shows <b class="a">A</b> / <b class="b">B</b>. Blocked lanes are the share of in-range target checks that failed once per second. Friendly units can block fire even on flat ground. Focus measures the mean peak number of gun units that selected the same target at each check.</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Blocked lanes (%)</th><th>Mean shots</th><th>Focus</th><th>Mean army losses</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<h2>Identical armies</h2>
+<p>Both armies use the same distributed line in this check. Each seed gives one distinct battle. Switching the labels repeats that battle. The bars show wins by starting end across 12 seeds.</p>
+<div class="key"><span class="a">■ Positive Z</span><span class="b">■ Negative Z</span></div>
+<div id="mirror"></div>
+<footer>12 seeds · 2 starting ends · 600 soldiers per army &nbsp; / &nbsp; <a href="summary.csv" download>Download summary CSV</a></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+function render(){
+ const id=el('scenario').value, rows=data.filter(r=>r.case===id), n=rows[0].battles;
+ el('note').textContent=n+' battles per field. '+(id==='combined'||id.startsWith('matched')?'Both armies use the same pike and leader positions within each deployment. Only the gun and sword positions differ.':'This comparison is separate from the four matched deployments.');
+ el('legend').textContent=id==='mirror'?'■ B · Distributed':'■ B · Concentrated';
+ el('position').textContent='Each army starts at each end '+n/2+' times per field. The arrows count trials where the winner changed from the flat result to the map result.';
+ el('bars').innerHTML=rows.map(r=>{
+ const d=r.A-rows[0].A;
+ const bar=v=>'<span style="width:'+100*v/n+'%">'+(v||'')+'</span>';
+ return '<div class="line"><div>'+r.field+(r.draws?' · '+r.draws+' draw'+(r.draws>1?'s':''):'')+(r.limits?' · '+r.limits+' at limit':'')+'</div><div class="bar" aria-label="'+r.A+' A wins, '+r.B+' B wins">'+bar(r.A)+bar(r.B)+'</div><div class="delta">'+(r===rows[0]?'Baseline':(d>0?'+':'')+d)+'</div></div>';
+ }).join('');
+ const tr=(r,cells)=>'<tr><td>'+r.field+'</td>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+ el('ends').innerHTML=rows.map(r=>tr(r,[r.APlus,r.AMinus,r.AtoB,r.BtoA,r.draws,r.limits,r.seconds+' s'])).join('');
+ el('metrics').innerHTML=rows.map(r=>tr(r,['BlockedPct','bullets60','Focus','loss60'].map(k=>'<b class="a">'+r['A'+k]+'</b> / <b class="b">'+r['B'+k]+'</b>'))).join('');
+}
+el('mirror').innerHTML=data.filter(r=>r.case==='mirror').map(r=>{
+ const bar=v=>'<span style="width:'+100*v/12+'%">'+(v||'')+'</span>';
+ return '<div class="line"><div>'+r.field+'</div><div class="bar" aria-label="'+r.APlus+' positive, '+r.AMinus+' negative">'+bar(r.APlus)+bar(r.AMinus)+'</div><div class="delta">'+r.APlus+' / '+r.AMinus+'</div></div>';
+}).join('');
+el('scenario').onchange=render;render();
+</script></html>

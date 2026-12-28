@@ -1,0 +1,377 @@
+import visibility from "./occlusion.json";
+import { atlasU, atlasV, tile, maps } from "./textures";
+import * as T from "three";
+import { humanMesh } from "./human-mesh";
+import knight from "./knight.json";
+import horse from "./horse.json";
+import captures from "./human.json";
+
+// Each renderer uses its own small pool. Only the geometry and clip samples
+// are shared. No animation mixer, skeleton traversal or file load per soldier.
+function bytes(data: string) {
+  const raw = atob(data),
+    out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+const floats = (data: string) => new Float32Array(bytes(data).buffer);
+const humanBones = [...knight.names, "HemL", "HemR"];
+const joints = Object.fromEntries(humanBones.map((key, i) => [key, i]));
+function model(asset: typeof horse) {
+  const geo = new T.BufferGeometry();
+  for (const k of ["position", "normal", "color"] as const)
+    geo.setAttribute(k, new T.BufferAttribute(floats(asset[k]), 3));
+  geo.setAttribute("skinIndex", new T.BufferAttribute(bytes(asset.joint), 4));
+  geo.setAttribute(
+    "skinWeight",
+    new T.BufferAttribute(floats(asset.weight), 4),
+  );
+  geo.setIndex(
+    new T.BufferAttribute(new Uint16Array(bytes(asset.indices).buffer), 1),
+  );
+  // Smooth the horse across duplicated UV vertices, keeping hard edges.
+  const p = geo.attributes.position,
+    n = geo.attributes.normal;
+  const groups = new Map<string, number[]>(),
+    normal = new T.Vector3(),
+    sum = new T.Vector3(),
+    v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)]
+      .map((x) => Math.round(x * 10000))
+      .join(",");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(i);
+  }
+  const original = n.clone();
+  for (const ids of groups.values())
+    for (const i of ids) {
+      normal.fromBufferAttribute(original, i);
+      sum.copy(normal);
+      for (const j of ids)
+        if (i !== j && normal.dot(v.fromBufferAttribute(original, j)) > 0.32)
+          sum.add(v);
+      sum.normalize();
+      n.setXYZ(i, sum.x, sum.y, sum.z);
+    }
+  // Project along the horse's flank in the bind pose. The skin carries
+  // the coordinates with it during the gait.
+  const uv = new T.BufferAttribute(new Float32Array(p.count * 2), 2);
+  geo.computeBoundingBox();
+  const bounds = geo.boundingBox!,
+    span = bounds.getSize(new T.Vector3());
+  for (let i = 0; i < p.count; i++) {
+    const u = (p.getZ(i) - bounds.min.z) / span.z,
+      v = (p.getY(i) - bounds.min.y) / span.y;
+    uv.setXY(
+      i,
+      atlasU(
+        tile.coat,
+        0.86 * u + (0.14 * (p.getX(i) - bounds.min.x)) / span.x,
+      ),
+      atlasV(tile.coat, v),
+    );
+  }
+  geo.setAttribute("uv", uv);
+  return geo;
+}
+const armies = [
+    humanMesh(false, joints, "plate"),
+    humanMesh(true, joints, "plate"),
+  ],
+  mount = model(horse);
+const clips = {
+  Idle: floats(horse.clips.Idle),
+  Walk: floats(horse.clips.Walk),
+  Gallop: floats(horse.clips.Gallop),
+};
+const rest = knight.names.map((_, i) =>
+  new T.Vector3().fromArray(knight.rest, i * 3),
+);
+const bows = [humanMesh(false, joints, "bow"), humanMesh(true, joints, "bow")];
+const crossbows = [
+  humanMesh(false, joints, "crossbow"),
+  humanMesh(true, joints, "crossbow"),
+];
+// Bake contact shading into the shared vertex tint once. The rest-pose
+// occlusion follows skinning. It does not depend on the camera or army size.
+mount.name = "Horse";
+for (const mesh of [...armies, ...bows, ...crossbows, mount]) {
+  const levels = bytes(visibility[mesh.name as keyof typeof visibility]);
+  const c = mesh.attributes.color;
+  if (levels.length !== c.count)
+    throw Error("Rebake occlusion for " + mesh.name);
+  for (let i = 0; i < c.count; i++) {
+    const v = levels[i] / 255;
+    c.setXYZ(i, c.getX(i) * v, c.getY(i) * v, c.getZ(i) * v);
+  }
+}
+const tau = 2 * Math.PI;
+function sample(track: number[][], t: number, out: Float32Array, loop = false) {
+  const f = Math.min(32, Math.max(0, t * 32)),
+    k = Math.min(31, Math.floor(f));
+  // Hermite interpolation keeps velocity continuous at pose boundaries.
+  const a = track[k],
+    b = track[k + 1],
+    prev = track[k ? k - 1 : loop ? 31 : 0],
+    next = track[k === 31 ? (loop ? 1 : 32) : k + 2];
+  const u = f - k,
+    s = u * u * (3 - 2 * u),
+    v = u * (1 - u) * 0.5;
+  for (let j = 0; j < out.length; j++)
+    out[j] =
+      a[j] +
+      (b[j] - a[j]) * s +
+      v * ((1 - u) * (b[j] - prev[j]) - u * (next[j] - a[j]));
+}
+// Root translation belongs to the simulation. The retained markers are
+// hip heave, torso sway/lean/roll/twist, then both ankles and both wrists.
+export class Capture {
+  gait = new Float32Array(17);
+  attack = new Float32Array(17);
+  sample(angle: number, run: boolean, progress: number, id: number) {
+    const t = angle / tau + 0.5;
+    sample(
+      run ? captures.run : captures.walk,
+      t - Math.floor(t),
+      this.gait,
+      true,
+    );
+    sample(id % 2 ? captures.cut : captures.slash, progress, this.attack);
+  }
+}
+
+const src = new T.Vector3(),
+  dst = new T.Vector3(),
+  pivot = new T.Vector3(),
+  q = new T.Quaternion(),
+  e = new T.Euler();
+const identity = new T.Matrix4();
+const armor = new T.MeshStandardMaterial({ vertexColors: true, ...maps });
+const coats = [0xffffff, 0xdfbdb1, 0x927c77, 0xebd2bc].map(
+  (color) => new T.MeshStandardMaterial({ color, vertexColors: true, ...maps }),
+);
+function make(scene: T.Scene, animal: boolean) {
+  const bones = (animal ? horse.names : humanBones).map(() => new T.Bone());
+  const mesh = new T.SkinnedMesh(
+    animal ? mount : armies[0],
+    animal ? coats[0] : armor,
+  );
+  mesh.bindMode = T.DetachedBindMode;
+  mesh.bind(new T.Skeleton(bones), identity);
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.matrixAutoUpdate = false;
+  scene.add(mesh);
+  return mesh;
+}
+
+class Soldier {
+  mesh: T.SkinnedMesh;
+  constructor(scene: T.Scene) {
+    this.mesh = make(scene, false);
+  }
+  // World-space offsets already include inverse bind transforms. Align the
+  // bind segment exactly between the procedural joints, retaining its width.
+  segment(
+    a: number,
+    b: number,
+    x: number,
+    y: number,
+    z: number,
+    X: number,
+    Y: number,
+    Z: number,
+    tip?: number,
+  ) {
+    const m = this.mesh.skeleton.bones[a].matrixWorld;
+    src.subVectors(rest[b], rest[a]);
+    dst.set(X - x, Y - y, Z - z);
+    const factor = dst.length() / src.length() - 1;
+    q.setFromUnitVectors(src.normalize(), dst.normalize());
+    m.makeRotationFromQuaternion(q);
+    const r = m.elements;
+    dst.copy(src).applyQuaternion(q).multiplyScalar(factor);
+    for (let j = 0; j < 3; j++) {
+      const v = src.getComponent(j);
+      r[j * 4] += dst.x * v;
+      r[j * 4 + 1] += dst.y * v;
+      r[j * 4 + 2] += dst.z * v;
+    }
+    pivot.copy(rest[a]).applyMatrix4(m);
+    m.setPosition(x - pivot.x, y - pivot.y, z - pivot.z);
+    if (tip !== undefined) {
+      const t = this.mesh.skeleton.bones[tip].matrixWorld;
+      if (tip === joints.FotL || tip === joints.FotR) t.identity();
+      else t.makeRotationFromQuaternion(q);
+      pivot.copy(rest[tip]).applyMatrix4(t);
+      t.setPosition(X - pivot.x, Y - pivot.y, Z - pivot.z);
+    }
+  }
+  torso(
+    hip: number,
+    pitch: number,
+    yaw: number,
+    roll: number,
+    phase: number,
+    motion: number,
+    hit: number,
+    bias: number,
+  ) {
+    const bones = this.mesh.skeleton.bones,
+      m = bones[joints.Root].matrixWorld;
+    m.makeRotationFromEuler(e.set(pitch, yaw, roll, "YXZ"));
+    pivot.copy(rest[joints.Root]).applyMatrix4(m);
+    m.setPosition(-pivot.x, hip - pivot.y, -pivot.z);
+    for (const name of ["Spine1", "Spine2", "ShoulderL", "ShoulderR", "Head"])
+      bones[joints[name]].matrixWorld.copy(m);
+    // Head lags a blow. Both hem panels trail the thighs on opposite beats.
+    const head = bones[joints.Head].matrixWorld;
+    pivot.copy(rest[joints.Head]).applyMatrix4(m);
+    head.makeRotationFromEuler(
+      e.set(
+        pitch * 0.72 + hit * 0.24,
+        yaw * 0.42 + hit * bias * 0.31,
+        roll + hit * bias * 0.19,
+        "YXZ",
+      ),
+    );
+    head.setPosition(pivot.sub(dst.copy(rest[joints.Head]).applyMatrix4(head)));
+    const flap =
+      motion * (0.19 * Math.sin(phase - 0.65) + 0.045 * Math.sin(phase * 2));
+    for (let i = 0; i < 2; i++) {
+      const panel = bones[joints.HemL + i].matrixWorld;
+      panel.makeRotationFromEuler(
+        e.set(
+          (i ? flap : -flap) - motion * 0.11 + hit * 0.13,
+          yaw * 0.48,
+          roll * 0.35,
+          "YXZ",
+        ),
+      );
+      pivot.set(0, 1.055, 0).applyMatrix4(panel);
+      panel.setPosition(
+        -pivot.x,
+        hip + 1.055 - rest[joints.Root].y - pivot.y,
+        -pivot.z,
+      );
+    }
+  }
+  limb(
+    arm: boolean,
+    side: number,
+    x: number,
+    y: number,
+    z: number,
+    ex: number,
+    ey: number,
+    ez: number,
+    hx: number,
+    hy: number,
+    hz: number,
+  ) {
+    const s = side < 0 ? "L" : "R",
+      a = joints[(arm ? "UpperArm" : "UpperLeg") + s],
+      b = joints[(arm ? "LowerArm" : "LowerLeg") + s],
+      c = joints[(arm ? "Hand" : "Fot") + s];
+    const bones = this.mesh.skeleton.bones;
+    if (arm) {
+      // Attach the sleeve to the moving socket while preserving the grip.
+      pivot.copy(rest[a]).applyMatrix4(bones[joints.Spine2].matrixWorld);
+      ex += (pivot.x - x) * 0.5;
+      ey += (pivot.y - y) * 0.5;
+      ez += (pivot.z - z) * 0.5;
+      x = pivot.x;
+      y = pivot.y;
+      z = pivot.z;
+    } else {
+      // Move the panel over the advancing thigh. Lift its edge as the knee bends.
+      const panel =
+        bones[side < 0 ? joints.HemL : joints.HemR].matrixWorld.elements;
+      const advance = Math.max(0, z - ez);
+      panel[14] -= 0.51 * advance;
+      panel[13] += 0.22 * advance;
+      panel[12] += (ex - x) * 0.48;
+    }
+    this.segment(a, b, x, y, z, ex, ey, ez);
+    this.segment(b, c, ex, ey, ez, hx, hy, hz, c);
+    if (!arm) {
+      // Toe trails during the swing and rolls flat at contact.
+      const foot = bones[c].matrixWorld;
+      foot.makeRotationX(
+        -T.MathUtils.clamp((hy - y + 0.82) * 2.1, 0, 0.65) *
+          T.MathUtils.smoothstep(hz, -0.24, 0.19),
+      );
+      pivot.copy(rest[c]).applyMatrix4(foot);
+      foot.setPosition(hx - pivot.x, hy - pivot.y, hz - pivot.z);
+    }
+  }
+}
+
+export class RigPool {
+  private people: Soldier[] = [];
+  private horses: T.SkinnedMesh[] = [];
+  private used = 0;
+  private ridden = 0;
+  constructor(
+    private scene: T.Scene,
+    private cap = 160,
+  ) {}
+  reset() {
+    for (let i = 0; i < this.used; i++) this.people[i].mesh.visible = false;
+    for (let i = 0; i < this.ridden; i++) this.horses[i].visible = false;
+    this.used = this.ridden = 0;
+  }
+  soldier(root: T.Matrix4, enemy: boolean, kit = "") {
+    if (!this.scene.isScene || this.used >= this.cap) return;
+    const i = this.used++,
+      s = (this.people[i] ??= new Soldier(this.scene));
+    s.mesh.geometry = (
+      kit === "bow" ? bows : kit === "crossbow" ? crossbows : armies
+    )[+enemy];
+    s.mesh.visible = true;
+    s.mesh.matrix.copy(root);
+    s.mesh.matrixWorldNeedsUpdate = true;
+    return s;
+  }
+  ride(
+    root: T.Matrix4,
+    phase: number,
+    seconds: number,
+    run: boolean,
+    amount: number,
+    id: number,
+  ) {
+    const i = this.ridden++,
+      mesh = (this.horses[i] ??= make(this.scene, true));
+    mesh.material = coats[id & 3];
+    mesh.visible = true;
+    mesh.matrix.copy(root);
+    mesh.matrixWorldNeedsUpdate = true;
+    const bones = mesh.skeleton.bones,
+      span = bones.length * 16;
+    const a = (phase / tau - Math.floor(phase / tau)) * 32,
+      b = ((seconds / 4.5 + id * 0.377) % 1) * 32;
+    const ai = Math.floor(a),
+      bi = Math.floor(b);
+    const from = ai * span,
+      to = ((ai + 1) % 32) * span,
+      idle = bi * span,
+      next = ((bi + 1) % 32) * span;
+    const motion = run ? clips.Gallop : clips.Walk;
+    for (let j = 0; j < bones.length; j++) {
+      const m = bones[j].matrixWorld.elements;
+      for (let k = 0; k < 16; k++) {
+        const n = j * 16 + k;
+        const y =
+          clips.Idle[idle + n] +
+          (clips.Idle[next + n] - clips.Idle[idle + n]) * (b - bi);
+        const x =
+          motion[from + n] + (motion[to + n] - motion[from + n]) * (a - ai);
+        m[k] = y + (x - y) * amount;
+      }
+    }
+    const spine = bones[horse.names.indexOf("Torso2")].matrixWorld;
+    return pivot.set(0, 1.58, 0).applyMatrix4(spine).y - 1.58;
+  }
+}

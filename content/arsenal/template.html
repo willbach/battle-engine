@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weapons before 1900 · Battle Atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#192f2c;font:15px/1.5 system-ui,sans-serif}
+header{background:#153b35;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:18px max(5%,(100vw - 1300px)/2);gap:18px;flex-wrap:wrap}
+header b,small,dt,th{text-transform:uppercase;letter-spacing:.11em;font:bold 11px/1.5 system-ui}
+header b{font-size:13px}header b:before{content:"◆";color:#e4b265;margin-right:10px}
+button,input,select{font:inherit;border:1px solid #c6ccc3;background:#fffefa;color:#183d37;border-radius:4px;padding:9px 13px;min-width:0}button,select{cursor:pointer}button:hover,tr:hover{background:#e8ede7}button:disabled{opacity:.55;cursor:default}
+main{width:min(90%,1300px);margin:38px auto}h1,h2{font:normal clamp(36px,4vw,62px)/1.07 Georgia;letter-spacing:-.03em;margin:10px 0}
+p{margin:8px 0 16px;max-width:83ch;color:#495f59}small{color:#92572d}header button{background:transparent;color:#fff;border-color:#78918a;margin:0 3px;padding:6px 12px;font-size:13px}header button:hover{background:#29574e}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:10px;padding:18px 0;border-top:1px solid #d6d5ca;margin-top:24px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}input,select{width:100%;font-weight:400;font-size:15px;height:43px}.filters button{align-self:end;height:43px}
+section{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;align-items:start}
+aside,article{background:#fffefa;border:1px solid #d9dacf;border-radius:5px;overflow:hidden}
+aside{padding:24px;position:sticky;top:15px;border-top:4px solid #1c5147}h2{font-size:32px;margin:10px 0 4px;overflow-wrap:anywhere}dl{margin:16px 0}dt{margin:15px 0 4px;color:#57706a}dd{margin:0;overflow-wrap:anywhere}a{color:#08665a;display:block;margin:6px 0}aside p,details{font-size:14px}code{font-size:12px;overflow-wrap:anywhere}summary{cursor:pointer}table{width:100%;border-collapse:collapse;text-align:left}th,td{border-bottom:1px solid #e6e5de;padding:11px 13px}th{background:#ebece5;color:#456159}td{font-size:14px}td button{border:0;background:none;text-align:left;padding:0;font-weight:650}tr[data-id]{cursor:pointer}tr.selected{background:#e1eee7;box-shadow:inset 4px 0 #297365}
+.tag{color:#805128;font-size:12px}.good{color:#146456}.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;flex-wrap:wrap;font-size:13px}
+#download{background:#174c42;color:white}#download:hover{background:#25685d}
+@media(max-width:980px){.filters{grid-template-columns:repeat(3,1fr)}section{grid-template-columns:1.5fr 1fr}td:nth-child(3),th:nth-child(3){display:none}}
+@media(max-width:730px){section{display:flex;flex-direction:column}aside,article{width:100%;position:static}aside{order:-1;padding:16px}.filters{grid-template-columns:1fr 1fr}h2{font-size:24px}td,th{padding:9px 7px}main{margin:20px auto}header{gap:10px}.nav{padding:8px}td,td button{overflow-wrap:anywhere}table{table-layout:fixed}}
+</style></head>
+<body><header><b>Battle Atlas &nbsp; / &nbsp; Arsenal</b><a href="defenses.html" style="color:inherit">Armor and shields</a><div><button id="csv">Export CSV</button><button id="json">Export JSON</button></div></header>
+<main><small id="summary"></small><h1>Weapons before 1900</h1>
+<p>Explore weapon types, regional variants and named models. Choose a record to see its sources and possible unit roles. Exports follow the current filters.</p>
+<details><summary>How to read the evidence</summary><p>Institutional references link to a collection or a historical account. Dated objects have a museum date range that ends before 1900. These dates apply to the object. An index match is a name found in a reference article. It does not confirm the date or military use. Entries marked “Needs research” are candidates. Check the army and campaign before using any entry in a historical scenario.</p>
+<p>The Met supplies open collection data. The index links point to Wikipedia articles. Some weapons have several names. Generic types and individual models can overlap, so the record total is not a count of distinct inventions.</p></details>
+<div class="filters"><label>Search<input type="search" id="q" placeholder="Weapon, alias or ID"></label><label>Family<select id="family"></select></label><label>Region or tradition<select id="region"></select></label><label>Evidence<select id="evidence"></select></label><label>Engine support<select id="support"></select></label><button id="reset">Reset</button></div>
+<section><article><div class="nav"><strong id="count" aria-live="polite"></strong><div><button id="prev">Previous</button> <button id="next">Next</button></div></div>
+<table><thead><tr><th>Weapon</th><th>Family</th><th>Region</th><th>Evidence</th></tr></thead><tbody id="results"></tbody></table></article>
+<aside id="detail" aria-live="polite"></aside></section></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),all=data.weapons;
+const normalize=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const search=all.map(w=>normalize([w.name,...w.aliases,w.id,w.family,w.region,w.object?.culture].join(" ")));
+const fields=["family","region","evidence","support"], size=18;
+let rows=all, start=0, selected=all.find(w=>w.id===location.hash.slice(1))||all.find(w=>w.id==="english-longbow");
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function fmt(n){return n.toLocaleString("en-US")}
+$("summary").textContent=fmt(all.length)+" records  /  "+new Set(all.map(w=>w.family)).size+" families  /  Through 1899";
+for(const k of fields){$(k).add(new Option("All",""));for(const value of [...new Set(all.map(w=>w[k]))].sort())$(k).add(new Option(value,value));$(k).onchange=filter}
+function save(name,content,type){const a=node("a","");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function asJSON(name,obj){save(name+".json",JSON.stringify(obj,null,2),"application/json")}
+function year(x){return x<0?-x+" BCE":x+" CE"}
+function inspect(w){
+ const box=$("detail");box.replaceChildren();if(!w){box.append(node("h2","No matches"),node("p","Try another name or reset the filters."));return}
+ box.append(node("small",w.family+"  /  "+w.region),node("h2",w.name),node("code",w.id));
+ const dl=node("dl","");box.append(dl);
+ function line(label,text){const d=node("dd",text);dl.append(node("dt",label),d);return d}
+ if(w.aliases.length)line("Other names",w.aliases.join(" · "));
+ const src=line("Evidence",w.evidence);
+ if(w.object)src.append(node("div",[w.object.culture,year(w.object.start)+" – "+year(w.object.end)].filter(Boolean).join(" · ")));
+ for(const s of w.sources){const a=node("a",s.label+" ↗");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";src.append(a)}
+ if(!w.sources.length)src.append(node("p","The date and historical use still need a source."));
+ if(w.evidence==="Index match")src.append(node("p","Check the date and military use before assigning this weapon."));
+ line("Engine support",w.support+(w.profile?" · "+w.profile:""));
+ const roles=ids=>ids.filter(i=>i<11).map(i=>data.roster[i].name);
+ if(w.primary.length)line("Possible base units",roles(w.primary).join(", "));
+ if(w.secondary.length)line("Sidearm slots",w.secondary.map(i=>data.roster[i].name).join(", "));
+ const s=w.stats;
+ line("Combat model",s.mode+" · "+s.impact+" · "+s.basis);
+ line(s.range?"Range":"Reach",(s.range??s.reach)+" yd");
+ line("Damage",s.damage+" · "+s.cycle+" s per "+(s.range?"volley":"attack"));
+ line("Armor bypass",Math.round(s.penetration*100)+"%");
+ if(s.range){line("Projectile",s.speed+" yd/s · "+s.dispersion+"× spread");line("Supply",s.ammo+" volleys · "+s.blast+" yd blast · "+s.shock+" shock")}
+ else line("Handling",s.handling+" attack · "+s.effort+"× effort · "+Math.round(s.shieldBreak*100)+"% shield bypass");
+ box.append(node("p","These are game estimates. Training, formation and conditions can change the result. Specialized equipment uses simplified land combat rules."));
+ const b=node("button","Save equipment reference");b.id="download";b.onclick=()=>asJSON(w.id,{weaponId:w.id,stats:w.stats,profile:w.profile,support:w.support,evidence:w.evidence,primary:w.primary,secondary:w.secondary});box.append(b)
+}
+function render(){
+ $("count").textContent=rows.length?(start+1)+"–"+Math.min(rows.length,start+size)+" of "+fmt(rows.length):"No matches";
+ $("prev").disabled=!start;$("next").disabled=start+size>=rows.length;
+ const body=$("results");body.replaceChildren();
+ for(const w of rows.slice(start,start+size)){
+ const tr=node("tr","");tr.dataset.id=w.id;const td=node("td","");const b=node("button",w.name);td.append(b);const last=node("td",w.evidence);
+ last.className=["Institutional reference","Dated object"].includes(w.evidence)?"tag good":"tag";
+ tr.append(td,node("td",w.family),node("td",w.region),last);if(w===selected)tr.className="selected";
+ tr.onclick=()=>{selected=w;body.querySelector(".selected")?.classList.remove("selected");tr.className="selected";inspect(w);history.replaceState(null,"","#"+w.id);if(matchMedia("(max-width:730px)").matches)$("detail").scrollIntoView()};body.append(tr)
+ }
+ inspect(selected);$("csv").disabled=$("json").disabled=!rows.length;
+}
+function filter(){
+ const q=normalize($("q").value);
+ rows=all.filter((w,i)=>search[i].includes(q)&&fields.every(k=>!$(k).value||$(k).value===w[k]));
+ start=0;selected=rows[0];render()
+}
+$("q").oninput=filter;
+$("reset").onclick=()=>{for(const k of ["q",...fields])$(k).value="";filter()};
+for(const [id,d] of [["prev",-1],["next",1]])$(id).onclick=()=>{start+=size*d;selected=rows[start];render()};
+$("json").onclick=()=>asJSON("weapons",{...data,weapons:rows});
+$("csv").onclick=()=>{
+ const keys=["id","name","aliases","family","region","evidence","profile","support","primary","secondary",...new Set(all.flatMap(w=>Object.keys(w.stats))),"objectStart","objectEnd","objectCulture","sources"];
+ const records=rows.map(w=>keys.map(k=>({...w.stats,objectStart:w.object?.start,objectEnd:w.object?.end,objectCulture:w.object?.culture,sources:w.sources.map(s=>s.url)})[k]??w[k]));
+ const text=[keys,...records].map(row=>row.map(v=>'"'+String(Array.isArray(v)?v.join(" | "):v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+ save("weapons.csv","\ufeff"+text+"\r\n","text/csv")
+};
+start=Math.floor(all.indexOf(selected)/size)*size;render();
+</script></body></html>

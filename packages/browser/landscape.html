@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><link rel="icon" href="data:," /><title>
+    Fieldwork • Terrain study
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #1e2926;
+      color: #fffbef;
+      font: 14px system-ui;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    nav {
+      position: fixed;
+      box-shadow: 0 6px 26px #16221e42;
+      backdrop-filter: blur(16px);
+      left: 2vw;
+      bottom: 3vh;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #101b1ae8;
+      padding: 12px;
+      border-radius: 7px;
+      max-width: 96vw;
+    }
+    strong {
+      font: 18px Georgia;
+      margin: 0 12px;
+    }
+    button,
+    select {
+      background: #30403e;
+      border: 1px solid #ffffff47;
+      font: inherit;
+      color: inherit;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #50615a;
+    }
+    button:disabled {
+      opacity: 0.42;
+    }
+    button[aria-pressed="true"] {
+      color: #10221c;
+      background: #e6c58e;
+    }
+    #hide {
+      background: transparent;
+    }
+    strong {
+      color: #e6c58e;
+    }
+    nav select {
+      max-width: min(72vw, 260px);
+    }
+    #plan { margin: 10px 0; border-top: 1px solid #ffffff30; padding-top: 8px; max-height: 45vh; overflow: auto }
+    #plan summary { cursor: pointer; color: #ffdfa6 }
+    #plan p { margin: 6px 0 }
+    #site {
+      position: fixed;
+      top: 3vh;
+      left: 2vw;
+      max-width: min(390px, calc(93vw - 56px));
+      background: #101b1aeb;
+      color: #cfd9cf;
+      padding: 15px 19px;
+      border-radius: 7px;
+      line-height: 1.55;
+      font-size: 13px;
+      box-shadow: 0 6px 26px #16221e42;
+    }
+    #history {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #ffffff30;
+      max-width: 284px;
+    }
+    #history p {
+      margin: 0;
+      color: #ffdc99;
+    }
+    #history label {
+      cursor: pointer;
+      white-space: nowrap;
+      margin-right: 5px;
+    }
+    #history input {
+      vertical-align: middle;
+      accent-color: #e6c58e;
+      margin-left: 0;
+    }
+    #history summary {
+      cursor: pointer;
+      color: #f0d7a4;
+      margin: 5px 0;
+    }
+    #history ol {
+      padding-left: 22px;
+      margin: 4px 0;
+      max-height: 34vh;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    #history li {
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+    #history small {
+      display: block;
+    }
+    #site h1 {
+      font: 26px Georgia;
+      margin: 0;
+      color: #f5ecd8;
+    }
+    [hidden] {display:none!important}
+    #district a {color:#edd89f}
+    #district {border-top:1px solid #ffffff47;padding-top:8px;margin-top:8px}
+    #post {display:block;margin:7px 0}
+    #site a {
+      color: #b6cabc;
+    }
+    #north {
+      position: fixed;
+      right: 3vw;
+      top: 4vh;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid #e6c58e61;
+      background: #101b1aeb;
+      color: #ffdc99;
+      text-align: center;
+      line-height: 20px;
+      font: bold 13px Georgia;
+      padding: 4px;
+    }
+    #north::after {
+      content: "";
+      display: block;
+      width: 16px;
+      height: 19px;
+      margin: 2px auto;
+      background: linear-gradient(to right, #ffe5b6 50%, #b69465 50%);
+      clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+    }
+    #site output {
+      display: inline-block;
+      min-width: 100px;
+      color: #ffdc99;
+      font-variant-numeric: tabular-nums;
+    }
+    #scale {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 9px 0 4px;
+      color: #f5ecd8;
+    }
+    #scale i {
+      flex: 1;
+      height: 6px;
+      border-radius: 4px;
+      background: linear-gradient(
+        90deg,
+        #214a4a,
+        #638c6b,
+        #c4bd75,
+        #f2d49e,
+        #fcf2ce
+      );
+    }
+    @media (max-height: 520px) {
+      #site {
+        top: 1vh;
+        padding: 5px 10px;
+      }
+      #history ol {
+        max-height: 20vh;
+      }
+      #site {
+        max-height: 65vh;
+        overflow: auto;
+      }
+      #site h1 {
+        font-size: 18px;
+      }
+    }
+    dialog {
+      border: 1px solid #57605a;
+      border-radius: 12px;
+      background: #172522;
+      color: #f5eee0;
+      width: min(960px, 91vw);
+      padding: 22px;
+    }
+    dialog::backdrop {
+      background: #0b1413ad;
+    }
+    dialog h2 {
+      font: 27px Georgia;
+      margin: 4px 0;
+    }
+    dialog h3 {
+      margin: 18px 0 8px;
+      color: #edce95;
+      font: 18px Georgia;
+    }
+    dialog p {
+      color: #c3d1c7;
+    }
+    #keys {
+      width: min(440px, 86vw);
+    }
+    #keys dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #keys dt {
+      color: #ebc688;
+    }
+    #keys dd {
+      margin: 0;
+    }
+    #keys button,
+    #close {
+      float: right;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+      gap: 12px;
+    }
+    figure {
+      margin: 0;
+    }
+    figcaption {
+      padding: 5px 0;
+      color: #e0e6df;
+    }
+    .sheet {
+      background-color: #d5d9cd;
+      background-size: 100% 200%;
+      aspect-ratio: 4;
+      border-radius: 4px;
+    }
+    #surface {
+      max-width: 160px;
+    }
+  </style>
+  <canvas></canvas>
+  <aside id="site" hidden>
+    <div id="north" aria-label="North">N</div>
+    <h1></h1>
+    <div id="when"></div>
+    <div id="scale"><span></span><i></i><span></span></div>
+    <div id="extent"></div>
+    <div>
+      <a id="source" target="_blank" rel="noopener">Modern elevation</a> ·
+      <output></output>
+    </div>
+    <section id="history" hidden>
+      <p></p>
+      <label><input type="checkbox" checked />Sites</label>
+      <label><input type="checkbox" checked />Approximate marks</label>
+      <label><input type="checkbox" />Modern comparison</label>
+      <details>
+        <summary>Evidence</summary>
+        <ol></ol>
+      </details>
+      <small
+        >Map references ©
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener"
+          >OpenStreetMap contributors</a
+        >
+        · ODbL</small
+      >
+    </section>
+    <section id="district" hidden>
+      <div id="districtLinks"><a href="?relief=pfuenz">Relief</a> · <a href="?relief=pfuenz&district=bridge">Old bridge</a> · <a href="?relief=pfuenz&district=village">Village</a></div>
+      <div id="trial" hidden><label><input id="houses" type="checkbox" checked /> Generated houses, roads and boundaries</label><br/>
+      <select aria-label="Hypothetical fortification" id="post"><option value="none">No fortification</option></select>
+      <a id="drill" href="agincourt.html?district=village">Defence drill →</a></div>
+    </section>
+  </aside>
+  <nav>
+    <strong>Terrain study</strong
+    ><select aria-label="Region"></select
+    ><select id="surface" aria-label="Inspect surface">
+      <option value="">Inspect surface</option></select
+    ><select id="forest" aria-label="Woodland mix">
+      <option value="auto">Local woodland</option>
+      <option value="sparse">Sparse woodland</option>
+      <option value="dense">Dense woodland</option>
+      <option value="deciduous">Oak only</option>
+      <option value="coniferous">Spruce only</option></select
+    ><button id="lines" hidden aria-pressed="true">Contours</button
+    ><button id="season" aria-label="Growing season"></button
+    ><button id="near">Ground</button><button id="hill">Hillside</button
+    ><button id="map">Aerial</button><button id="new">New seed</button
+    ><button id="library">Trees</button><button id="shortcuts">Keys · ?</button
+    ><button id="hide">Hide · H</button>
+  </nav>
+  <dialog id="keys" aria-labelledby="cameraHelp">
+    <form method="dialog"><button>Close</button></form>
+    <h2 id="cameraHelp">Camera controls</h2>
+    <dl>
+      <dt>W A S D or arrows</dt>
+      <dd>Pan in view direction</dd>
+      <dt>Shift + movement</dt>
+      <dd>Pan faster</dd>
+      <dt>Q / E</dt>
+      <dd>Orbit left / right</dd>
+      <dt>R / F</dt>
+      <dd>Raise / lower view</dd>
+      <dt>+ / − or Z / X</dt>
+      <dd>Zoom in / out</dd>
+      <dt>1 / 2 / 3</dt>
+      <dd>Ground / hillside / aerial</dd>
+      <dt>Home</dt>
+      <dd>Reset to hillside</dd>
+      <dt>H</dt>
+      <dd>Hide or show toolbar</dd>
+      <dt>? / Esc</dt>
+      <dd>Open / close help</dd>
+    </dl>
+    <p>Drag to orbit. Right-drag to pan. Scroll to zoom.</p>
+  </dialog>
+  <dialog id="guide">
+    <button id="close">Close</button>
+    <h2>Woodland guide</h2>
+    <p>
+      Each row shows four views. Sparse stands favor Scots pine, field maple and
+      English oak. Dense stands favor Norway spruce, field maple and European
+      beech.
+    </p>
+    <h3>Deciduous trees</h3>
+    <section id="broad"></section>
+    <h3>Conifers</h3>
+    <section id="needle"></section>
+  </dialog>
+  <script type="module">
+    import { species, defaults } from "./landscape.js";
+    const guide = document.querySelector("#guide");
+    document.querySelector("#library").onclick = () => guide.showModal();
+    document.querySelector("#close").onclick = () => guide.close();
+    species.forEach((name, i) => {
+      const figure = document.createElement("figure");
+      const note = Object.values(defaults).includes(i) ? " · Default" : "";
+      figure.innerHTML =
+        '<div class="sheet" style="background-image:url(land/canopy-' +
+        Math.floor(i / 2) +
+        ".webp);background-position:0 " +
+        (i % 2) * 100 +
+        '%"></div><figcaption>' +
+        name +
+        note +
+        "</figcaption>";
+      document.querySelector(i < 10 ? "#broad" : "#needle").append(figure);
+    });
+    import { generate, regions, heightAt, surfaces, fordControl } from "./terrain.js";
+    import {
+      createLandscape,
+      inspectElevation,
+      historyLayer,
+    } from "./landscape.js";
+    import { settings, calendar } from "./season.js";
+    const q = new URLSearchParams(location.search),
+      select = document.querySelector('select[aria-label="Region"]'),
+      nav = document.querySelector("nav");
+    const id = Math.max(
+        0,
+        Math.min(regions.length, parseInt(q.get("region")) || 0),
+      ),
+      seed = q.get("seed") || "Alder";
+    const catalog = await fetch("sites.json").then((r) =>
+      r.ok ? r.json() : [],
+    );
+    import {loadField,catalog as fieldCatalog} from "./fields.mjs";
+    const specs=await fieldCatalog();
+    const generated=q.get("field");
+    const study=catalog.find(b=>b.id===generated);
+    const site = !generated&&catalog.find((b) => b.id === q.get("relief"));
+    import {district,defenceMenu} from "./district.js";
+    const detail=site?.id==="pfuenz"&&["village","bridge"].includes(q.get("district"))?q.get("district"):null;
+    const panel = document.querySelector("#site");
+    const lines = document.querySelector("#lines");
+    for (const title of [...regions, "Agincourt · scenario"])
+      select.add(new Option(title));
+    select.selectedIndex = id;
+    const group = document.createElement("optgroup");
+    group.label = "Battlefields · modern relief";
+    for (const b of catalog.filter(b=>b.domain!=="Naval").sort((a, b) => a.name.localeCompare(b.name, "en")))
+      group.append(new Option(b.name + " · " + b.date, b.id));
+    if (catalog.length) select.append(group);
+    const names=new Map(catalog.map(b=>[b.id,b.name]));
+    const built=document.createElement("optgroup");
+    built.label="Historical reconstructions";
+    for(const key of Object.keys(specs).sort((a,b)=>(names.get(a)||"Thermopylae").localeCompare(names.get(b)||"Thermopylae"))){
+      const entry=catalog.find(b=>b.id===key), name=entry?.name||"Thermopylae";
+      built.append(new Option(name+" · "+(entry?.date||"480 BCE"),"field:"+key));
+    }
+    if(built.children.length)select.append(built);
+    if(generated)select.value="field:"+generated;
+    if (site) select.value = site.id;
+    function go(k, v) {
+      q.set(k, v);
+      location.search = q;
+    }
+    select.onchange = () => {
+      for (const k of ["month", "latitude", "elevation", "grass", "crop"])
+        q.delete(k);
+      for(const k of ["district","post","houses","feet"])q.delete(k);
+      q.delete("density");
+      q.delete("variant");
+      q.delete("illustrative");
+      q.delete("field");
+      q.delete("region");
+      q.delete("relief");
+      q.delete("view");
+      if (select.selectedIndex <= regions.length)
+        go("region", select.selectedIndex);
+      else if(select.value.startsWith("field:"))go("field",select.value.slice(6));
+      else go("relief", select.value);
+    };
+    document.querySelector("#new").onclick = () => go("seed", Date.now());
+    function hide() {
+      nav.hidden = !nav.hidden;
+      nav.style.display = nav.hidden ? "none" : "flex";
+      panel.hidden = !(site||generated) || nav.hidden;
+    }
+    document.querySelector("#hide").onclick = hide;
+    const help = () => document.querySelector("#keys").showModal();
+    document.querySelector("#shortcuts").onclick = help;
+    if (q.has("clean")) hide();
+    async function readSite() {
+      if (!site) throw Error("Battlefield not found");
+      const grid=await loadField(site.id);
+      if (
+        grid.geography?.battle !== site.id ||
+        grid.heights?.length !== 6561 ||
+        !grid.heights.every(Number.isFinite)
+      )
+        throw Error("Invalid relief");
+      return grid;
+    }
+    const variant=({landau:"flood",ulm:"study"})[generated]===q.get("variant")?q.get("variant"):"default";
+    const density=["sparse","dense"].includes(q.get("density"))?q.get("density"):"standard";
+    const data = generated ? await loadField(generated,false,q.get("illustrative")!=="0",variant,density) : detail ? await district(q) : q.has("relief")
+      ? await readSite().catch((error) => {
+          nav.hidden = false;
+          nav.style.display = "flex";
+          nav.querySelector("strong").textContent =
+            "Elevation unavailable. Select another site.";
+          for (const child of nav.querySelectorAll("button,#surface,#forest"))
+            child.hidden = true;
+          throw error;
+        })
+      : id === 10
+        ? await loadField("agincourt",true)
+        : generate(seed, id, Number(q.get("depth")||3));
+    if(!site && !generated && [1,5].includes(id))fordControl(select,q);
+    const forest = document.querySelector("#forest");
+    forest.value = q.get("forest") || "auto";
+    forest.disabled = [4, 9].includes(id);
+    forest.onchange = () => go("forest", forest.value);
+    data.forestStyle = forest.value;
+    data.season = settings({...data,season:data.month?{...data.season,month:data.month}:data.season}, q, study?.date||site?.date);
+    calendar(document.querySelector("#season"), data.season, !!site&&!detail);
+    const {
+      camera,
+      controls,
+      draw,
+      ready,
+      renderer,
+      bindKeys,
+      contours,
+      interval,
+      field,
+    } = createLandscape(document.querySelector("canvas"), data, {
+      width: innerWidth,
+      height: innerHeight,
+      landOnly: true,
+      relief: !!site&&!detail,
+    });
+    function resize() {
+      const scale = Math.min(devicePixelRatio, 1920 / innerWidth);
+      renderer.setSize(innerWidth * scale, innerHeight * scale, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      draw();
+    }
+    addEventListener("resize", resize);
+    if(site?.id==="pfuenz")document.getElementById("district").hidden=false;
+    if(generated){
+       document.title=(study?.name||"Thermopylae")+" · Reconstruction";
+       panel.hidden=nav.hidden;
+       for(const el of panel.children)el.hidden=true;
+       const summary=document.createElement("div");
+       const title=document.createElement("h1");
+       title.textContent=study?.name||"Thermopylae";
+       summary.append(title,(study?.date||"480 BCE")+" · "+data.geography.widthM+" m square · "+data.reconstruction+".");
+       if(data.plan){
+          const p=data.plan;
+          const box=document.createElement("details");
+          box.id="plan";
+          const caption=document.createElement("summary");
+          caption.textContent=p.status==="partial"?"Historical plan · partial reconstruction":"Historical plan · layout withheld";
+          box.append(caption);
+          const line=text=>{
+            const el=document.createElement("p");
+            el.textContent=text;
+            box.append(el);
+          };
+          const link=(text,url)=>{
+            const a=document.createElement("a");
+            a.href=url;
+            a.textContent=text;
+            a.target="_blank";
+            a.rel="noopener noreferrer";
+            box.append(a);
+          };
+          link(p.title+" ↗",p.source);
+          line(p.review);
+          if(p.errors.length){
+            line(p.controls+" landmarks. Median error "+p.median+" m. Maximum error "+p.max+" m. Each test excludes one landmark.");
+            if(p.outside.length)line("Outside this area, the errors are "+p.outside.join(" m and ")+" m.");
+            link("© OpenStreetMap contributors · ODbL","https://www.openstreetmap.org/copyright");
+          }
+          if(p.symbols){
+            const mode=p.symbols.mode;
+            if(mode!=="study"||variant==="study"){
+              line(p.symbols.note);
+            }
+            if(mode!=="footprints"){
+              const action=document.createElement("button");
+              action.id="plan-mode";
+              action.textContent=mode==="study"?(variant==="study"?"Return to relief":"Open flat engraving study"):(variant==="flood"?"Remove flooding":"Try flooded ditches");
+              action.onclick=()=>go("variant",variant==="default"?mode:"default");
+              summary.append(document.createElement("br"),action);
+            }
+            if(variant==="study")caption.textContent="Engraving study · unregistered";
+          }
+          summary.append(box);
+       }
+       const housing=data.plan?.status==="partial"||variant==="study";
+       if(housing){
+          const homes=data.urban?.structures.filter(s=>s.kind==="townhouse").length||0;
+          const control=document.createElement("select");
+          control.setAttribute("aria-label","House density");
+          control.id="housing-density";
+          for(const name of ["Sparse","Standard","Dense"])control.add(new Option(name,name.toLowerCase()));
+          control.value=density;
+          control.onchange=()=>{q.delete("illustrative");go("density",control.value)};
+          summary.append(document.createElement("br"),homes+" illustrative houses. ",control);
+       }
+       if(data.procedural||housing){
+          const toggle=document.createElement("button");
+          const show=q.get("illustrative")!=="0";
+          toggle.id="illustrative";
+          toggle.textContent=!data.procedural?(show?"Hide houses":"Show houses"):show?"Hide illustrative layers":"Show illustrative layers";
+          toggle.setAttribute("aria-pressed",show);
+          toggle.onclick=()=>go("illustrative",show?"0":"1");
+          summary.append(document.createElement("br"),toggle,document.createElement("br"))
+       }
+       if(study&&study.domain!=="Naval"){
+          const a=document.createElement("a");
+          a.href="?relief="+generated;
+          a.textContent=" Inspect relief and evidence";
+          summary.append(a)
+       }
+       panel.append(summary);
+       if(generated==="pfuenz")document.getElementById("district").hidden=false;
+    }else if(detail){
+       const anchor=data.urban.structures[0];
+       document.title="Pfünz · "+anchor.label;
+       panel.hidden=nav.hidden;
+       for(const el of [forest,document.querySelector("#library"),document.querySelector("#new"),panel.querySelector("#scale")])el.hidden=true;
+       panel.querySelector("h1").textContent=document.title;
+       panel.querySelector("#when").textContent="16 September 1704 · 320 m square";
+       panel.querySelector("#extent").textContent=detail==="bridge"?"Approximate span, banks and approaches.":"Approximate church. Defences are hypothetical.";
+       const source=panel.querySelector("#source");
+       source.href=anchor.source;source.textContent="Site source";
+       panel.querySelector("output").innerHTML='<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Mapzen';
+       if(detail==="village"){
+         document.getElementById("trial").hidden=false;
+         const houses=document.getElementById("houses");
+         houses.checked=q.get("houses")!=="0";
+         houses.onchange=()=>go("houses",houses.checked?"1":"0");
+         defenceMenu(document.getElementById("post"),q);
+         const params=new URLSearchParams(q);params.delete("relief");
+         document.getElementById("drill").href="agincourt.html?"+params;
+       }
+    }else if (site) {
+      const g = data.geography;
+      {
+        const reports = await fetch("landscapes.json")
+          .then((r) => (r.ok ? r.json() : {}))
+          .catch(() => ({}));
+        historyLayer(panel, field, reports[site.id], g, draw);
+      }
+      document.title = site.name + " · Terrain study";
+      panel.hidden = nav.hidden;
+      for (const el of [
+        forest,
+        document.querySelector("#library"),
+        document.querySelector("#new"),
+      ])
+        el.hidden = true;
+      lines.hidden = false;
+      lines.textContent = "Contours · " + interval + " m";
+      lines.onclick = () => {
+        contours.value = !contours.value;
+        lines.setAttribute("aria-pressed", contours.value);
+        draw();
+      };
+      panel.querySelector("h1").textContent = site.name;
+      panel.querySelector("#when").textContent =
+        site.date + " · " + (g.widthM / 1000).toFixed(1) + " km square";
+      const ends = panel.querySelectorAll("#scale span");
+      ends[0].textContent = g.minM.toFixed(1) + " m";
+      ends[1].textContent = g.maxM.toFixed(1) + " m";
+      panel.querySelector("#extent").textContent =
+        "Grid spacing " + g.widthM / 80 + " m · True vertical scale";
+      const source = panel.querySelector("#source");
+      source.href = g.provider
+        ? "https://geoservices.ign.fr/rgealti"
+        : "https://github.com/tilezen/joerd/blob/master/docs/attribution.md";
+      source.textContent = "Modern elevation · " + (g.provider || "Mapzen");
+      const report = (y) =>
+        (panel.querySelector("output").textContent =
+          y == null ? "Point to inspect" : y.toFixed(1) + " m");
+      report(null);
+      const north = panel.querySelector("#north");
+      controls.addEventListener("change", () => {
+        north.style.transform =
+          "rotate(" + controls.getAzimuthalAngle() + "rad)";
+        report(null);
+      });
+      inspectElevation(
+        document.querySelector("canvas"),
+        field,
+        camera,
+        g,
+        report,
+      );
+    }
+    const road = site ? 0 : data.ground[160].search(/[du]/) - 156;
+    const [x, z, dx, dz, h] = [
+      [-29, -21, -17, 41, 9],
+      [road, 29, 30, 29, 10],
+      [98, 20, -57, 40, 12],
+      [141, 5, -12, 52, 9],
+      [93, 30, -44, 27, 6],
+      [48, 28, -27, 20, 7],
+      [66, 0, -28, 19, 7],
+      [road + 36, 29, -23, -42, 18],
+      [road, -9, -1.15, 23, 4.1],
+      [0, 0, 20, 48, 8],
+      [48, 32, 34, 41, 12],
+    ][id];
+    const surface = document.querySelector("#surface");
+    surface.hidden = !!site;
+    const available = new Set(data.ground?.join("") || "");
+    for (const [key, [name]] of Object.entries(surfaces))
+      if (available.has(key)) surface.add(new Option(name, key));
+    function view(mode) {
+      surface.value = "";
+      for (const b of ["near", "hill", "map"])
+        document
+          .getElementById(b)
+          .setAttribute("aria-pressed", b === (mode || "hill"));
+      const low = mode === "near",
+        above = mode === "map",
+        f = low ? (id === 7 ? 0.62 : 0.32) : 1;
+      const X = low && id === 7 ? road + 14 : x + dx * f,
+        Z = low && id === 7 ? 12 : z + dz * f;
+      if(detail){
+        const span=detail==="bridge",post=q.has("post")&&q.get("post")!=="none";
+        const [cx,cz,ex,ez,up]=span?(low?[0,0,-29,19,3]:[0,0,-31,53,18]):post?(low?[0,0,-9,12,3]:[0,0,15,-42,15]):low?[35,-18,13,9,5]:[14,6,-34,86,39];
+        controls.target.set(cx,(span?-.6:heightAt(data,cx,cz)+2),cz);
+        camera.position.set(above?0:ex,above?475:Math.max(heightAt(data,ex,ez),span?-4.5:0)+up,above?.1:ez);
+        controls.update();draw();return;
+      }
+      if (site||generated) {
+        const g = data.geography;
+        const top = ((g.maxM - g.centerM) * 320) / g.widthM;
+        const y = heightAt(data, 0, 0) + 0.65;
+        const distance = Math.min(605, 540 / Math.min(1, camera.aspect));
+        controls.target.set(0, y, 0);
+        if(!above&&!low&&generated==="hyw-140"){
+          controls.target.set(65,heightAt(data,65,-80),-80);
+          camera.position.set(82,134,85);
+        }else if(!above&&!low&&data.plan?.symbols&&(!data.procedural)){
+          const [cx,cz,d]=variant==="study"?[0,12,298]:generated==="landau"?[-30,-20,236]:[69,46,183];
+          const targetY=heightAt(data,cx,cz);
+          controls.target.set(cx,targetY,cz);
+          camera.position.set(cx+d*.16,targetY+d*.64,cz+d*.75);
+        }
+        else if (above) camera.position.set(0, distance + top * 0.4, 0.01);
+        else if (low) camera.position.set(12, heightAt(data, 12, 32) + 1.8, 32);
+        else {
+          controls.target.set(0, heightAt(data, 0, 40) + 0.65, 40);
+          camera.position.set(
+            0,
+            top * 0.7 + distance * 0.59,
+            40 + distance * 0.78,
+          );
+        }
+        controls.update();
+        draw();
+        return;
+      }
+      camera.position.set(
+        above ? 0 : X,
+        above ? 322 : heightAt(data, X, Z) + (low ? 2.45 : h),
+        above ? 100 : Z,
+      );
+      controls.target.set(
+        above ? 0 : x,
+        above
+          ? 0
+          : heightAt(data, x, z) +
+              (low ? 1.7 : id === 2 ? 15 : id === 6 ? 6 : 3.3),
+        above ? 0 : z,
+      );
+      controls.update();
+      draw();
+    }
+    surface.onchange = () => inspect(surface.value, data.ground);
+    function inspect(code, cells) {
+      document.querySelector("canvas").focus({ preventScroll: true });
+      if (!code) return view("hill");
+      for (const b of ["near", "hill", "map"])
+        document.getElementById(b).setAttribute("aria-pressed", false);
+      let X = 0,
+        Z = 0,
+        best = -Infinity;
+      for (let j = 0; j <= 320; j++)
+        for (let i = 0; i <= 320; i++) {
+          if (cells[j][i] !== code) continue;
+          let score = -Math.hypot(i - 160, j - 160) * 0.009;
+          for (let k = -4; k <= 4; k += 2)
+            for (let l = -4; l <= 4; l += 2)
+              if (cells[j + k]?.[i + l] === code) score++;
+          if (score > best) {
+            best = score;
+            X = i - 160;
+            Z = j - 160;
+          }
+        }
+      // Choose a clear direction before zooming. A fixed approach can
+      // put a tree or a house between the viewer and the selected cell.
+      let dx = 0,
+        dz = 0,
+        cost = Infinity;
+      const y = heightAt(data, X, Z);
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8,
+          ux = Math.cos(a),
+          uz = Math.sin(a);
+        let penalty = 0;
+        for (let d = 2; d <= 18; d += 2) {
+          for (let offset = -2; offset <= 2; offset += 2) {
+            const x = Math.round(X + ux * d - uz * offset),
+              z = Math.round(Z + uz * d + ux * offset);
+            const c = cells[z + 160]?.[x + 160];
+            if (!c) penalty += 6;
+            else if ("fohlx".includes(c)) penalty += 4;
+            else if (c === code) penalty -= 0.4;
+            penalty += Math.max(0, heightAt(data, x, z) - y - 0.52 * d);
+          }
+        }
+        if (penalty < cost) {
+          dx = ux * 16;
+          dz = uz * 16;
+          cost = penalty;
+        }
+      }
+      camera.position.set(
+        X + dx,
+        Math.max(y, heightAt(data, X + dx, Z + dz)) + (cost > 12 ? 24 : 14),
+        Z + dz,
+      );
+      controls.target.set(X, y + 0.8, Z);
+      controls.update();
+      draw();
+    };
+    try {
+      await ready;
+    } catch (error) {
+      nav.hidden = false;
+      nav.style.display = "flex";
+      nav.textContent =
+        "The terrain assets could not load. Check the land directory and reload.";
+      throw error;
+    }
+    resize();
+    if(!site && !generated && [1,5].includes(id) && q.get("view")==="ford"){
+      // Keep the crossing in view even after high water closes it.
+      const open=available.has("v");
+      surface.value=open?"v":"w";
+      inspect("v",open?data.ground:generate(seed,id).ground);
+    }else view(q.get("view"));
+    document.querySelector("#new").disabled = !!generated || id === 10;
+    for (const b of ["near", "hill", "map"])
+      document.getElementById(b).onclick = () => view(b);
+    const manual = () => {
+      for (const b of ["near", "hill", "map"])
+        document.getElementById(b).setAttribute("aria-pressed", "false");
+    };
+    controls.addEventListener("start", manual);
+    bindKeys({ help, hide, preset: view, manual });
+    window.study = { view, draw, renderer, camera, controls };
+  </script>
+</html>

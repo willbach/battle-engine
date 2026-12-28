@@ -1,0 +1,12 @@
+<h2>Ridge Passage</h2>
+<p>The first two batches informed the design. The last batch used 12 seeds that the planner had not seen in testing. Each pair shows <b class="a">army planning</b> / <b class="b">local AI</b>. The table counts which command formation broke first. Shots and losses are first-minute averages.</p>
+<div class="scroll"><table><thead><tr><th>Batch</th><th>Wins</th><th>Command broke first</th><th>Blocked (%)</th><th>Shots</th><th>Losses</th></tr></thead><tbody id="ridge"></tbody></table></div>
+<script>
+function ridgeResults(battles,extra,holdout){
+ const sets=[battles.find(x=>x.field==='Ridge Passage'),extra,holdout.find(x=>x.case===extra.case)];
+ document.getElementById('ridge').innerHTML=sets.map((r,i)=>{
+  const cells=['','LeaderFirst','Blocked','bullets60','loss60'].map(k=>'<td><b class="a">'+r['new'+k]+'</b> / <b class="b">'+r['old'+k]+'</b></td>').join('');
+  return '<tr><td>'+['Original','Additional','Unseen'][i]+'</td>'+cells+'</tr>';
+ }).join('');
+}
+</script>

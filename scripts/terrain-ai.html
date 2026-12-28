@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f5ee;color:#192f34;font:15px/1.5 system-ui;margin:0}
+main{max-width:1070px;margin:auto;padding:5vw 4vw}h1,h2{font:normal clamp(31px,5vw,54px)/1.07 Georgia;margin:14px 0}
+h2{font-size:27px;margin-top:35px}small,label{font-size:11px;letter-spacing:1.6px;font-weight:bold;text-transform:uppercase}
+p{max-width:75ch;color:#495c60}select{font:600 15px system-ui;color:inherit;padding:10px;max-width:100%;border:1px solid #aeb9b5;background:white}
+header,.key{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.key{margin:24px 0 7px;font-size:13px;font-weight:600}.a{color:#00695e}.b{color:#a4411b}
+.line{display:grid;grid-template-columns:170px auto 80px;gap:15px;align-items:center;border-top:1px solid #cfd7d0;padding:13px 0;font-weight:550}
+.bar{display:flex;background:#d1d2c9;color:white;font-size:13px;font-variant-numeric:tabular-nums;position:relative}
+.bar:after{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #fff9}
+.bar span{padding:5px 0;text-align:center;background:#08776c;min-width:0}.bar span+span{background:#b24c22}
+.delta{text-align:right;font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #cfd7d0}th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:#f7f5ee}
+th{font-size:12px}a{color:#00695e}footer{margin-top:24px;border-top:1px solid #aeb9b5;padding-top:18px}
+@media(max-width:610px){.line{grid-template-columns:auto 68px;gap:5px}.bar{grid-area:2/1/3/3}header{align-items:flex-start;flex-direction:column}.key{gap:4px}main{padding:24px 5vw}}
+</style>
+<main>
+<small>Battle engine &nbsp; / &nbsp; {{section}}</small>
+<h1>{{title}}</h1>
+<p>Each army has 600 soldiers. The lines start 100 yards apart in medium snow and crosswind. Each deployment uses the same 12 seeds from both ends of each field.</p>
+<h2>Which commander wins?</h2>
+<p>Each battle pairs {{new}} with {{old}}. Both armies have the same deployment, including their command and pike units.</p>
+<header><label for="duel">Identical armies</label><select id="duel">
+<option value="both">Both deployments</option>
+<option value="mirror">Distributed guns</option>
+<option value="cluster">Concentrated guns</option></select></header>
+<div class="key"><span class="a">■ {{new}}</span><strong id="score"></strong><span class="b">■ {{old}}</span></div>
+<div id="bars" aria-live="polite"></div>
+<p id="rest"></p>{{extra_table}}
+<h2>What changed when both armies upgraded?</h2>
+<p>These are the original 2,184 battles with both commanders on the same version. Each pair shows the <b class="b">{{old}}</b> → <b class="a">{{new}}</b> result. A spreads its guns and B groups them, except in the identical-army check.</p>
+<header><label for="scenario">Deployment</label><select id="scenario">
+<option value="combined">All four matched deployments</option>
+<optgroup label="Matched pikes and leaders">
+<option value="matched">240 gunmen · right cluster</option><option value="matched-five">300 gunmen · right cluster</option>
+<option value="matched-center">240 gunmen · center cluster</option><option value="matched-left">240 gunmen · left cluster</option></optgroup>
+<optgroup label="Other trials">
+<option value="original">300 against 240 · original</option><option value="five">300 each · original leaders</option>
+<option value="four">240 each · original leaders</option><option value="reverse-command">300 each · reversed command</option>
+<option value="guns-command">300 each · gun leaders</option><option value="five-pikes">300 each · pike leaders</option>
+<option value="four-pikes">240 each · pike leaders</option><option value="center">240 each · center, different pikes</option>
+<option value="mirror">Identical distributed lines</option></optgroup></select></header>
+<p id="count"></p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>A wins</th><th>B wins</th><th>Draws</th><th>At limit</th><th>Mean seconds</th></tr></thead><tbody id="results"></tbody></table></div>
+<h2>First minute</h2>
+<p>Blocked lanes are the share of in-range target checks that failed. The engine checks each gun formation once per second. Shots and losses are averages per army. Travel is the mean total distance in yards across each army’s active gun formations.</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Blocked (%)</th><th>Shots</th><th>Losses</th><th>Travel</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<h2>Starting positions</h2>
+<p>The last column always uses identical distributed armies. Exchanging labels repeats the same physical battle, so only 12 seeds count.</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>A wins from +Z</th><th>A wins from −Z</th><th>Identical lines · +Z wins</th></tr></thead><tbody id="ends"></tbody></table></div>
+<footer>Download CSV &nbsp; <a href="duels.csv" download>Commander tests</a> &nbsp; / &nbsp; <a href="comparison.csv" download>Formation tests</a></footer>
+</main>
+<script>
+const [data,duels,fresh,holdout]=/*DATA*/;
+const el=id=>document.getElementById(id);
+function render(){
+ const battles=duels.filter(d=>d.case===el('duel').value);
+ const sum=k=>battles.reduce((n,r)=>n+r[k],0);
+ el('score').textContent=sum('new')+' vs '+sum('old');
+ el('rest').textContent='Draws · '+sum('draws')+'     |     Time limits · '+sum('limits');
+ const extra=fresh.find(d=>d.case===el('duel').value);
+ if (holdout) ridgeResults(battles,extra,holdout);
+ else el('fresh').textContent='Separate Ridge Passage check on 12 fresh seeds · '+extra.new+' {{new}} wins and '+extra.old+' {{old}} wins.';
+ el('bars').innerHTML=battles.map(r=>{
+ const n=r.new+r.old+r.draws+r.limits;
+ const bar=v=>'<span style="width:'+100*v/n+'%">'+(v||'')+'</span>';
+ return '<div class="line"><div>'+r.field+'</div><div class="bar" aria-label="'+r.new+' {{new}} wins, '+r.old+' {{old}} wins">'+bar(r.new)+bar(r.old)+'</div><div class="delta">'+n+' trials</div></div>';
+ }).join('');
+ const rows=data.filter(r=>r.case===el('scenario').value);
+ el('count').textContent=rows[0].battles+' trials per field. '+(rows[0].case==='combined'?'Within each deployment, only gun and sword positions differ between armies.':'');
+ const pair=(r,k)=>'<b class="b">'+r['old'+k]+'</b> → <b class="a">'+r['new'+k]+'</b>';
+ const table=(id,keys)=>el(id).innerHTML=rows.map(r=>'<tr><td>'+r.field+'</td>'+keys.map(k=>'<td>'+(k==='mirror'?pair(data.find(x=>x.field===r.field&&x.case==='mirror'),'APlus'):pair(r,k))+'</td>').join('')+'</tr>').join('');
+ table('results',['A','B','draws','limits','seconds']);
+ table('metrics',['Blocked','bullets60','loss60','travel60']);
+ table('ends',['APlus','AMinus','mirror']);
+}
+el('duel').onchange=el('scenario').onchange=render;render();
+</script></html>
