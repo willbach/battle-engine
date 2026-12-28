@@ -588,9 +588,18 @@ if (preview) {
     scheduled = 0,
     presented = -1,
     duration = 34;
-  function present() {
+  let nextDraw = 0;
+  function present(now) {
     scheduled = 0;
     const active = running && !ended && tick > sampleTick;
+    // Pace the interpolation only. Never change the simulation clock.
+    if (active && view.busy()) {
+      if (now < nextDraw) {
+        scheduled = requestAnimationFrame(present);
+        return;
+      }
+      nextDraw = Math.max(now, nextDraw + 1000 / 40);
+    } else nextDraw = 0;
     const t = Math.max(0, performance.now() - sampleTime) / duration;
     // Leave a short easing tail for late snapshots. Never predict a hit or
     // extrapolate through the next formation. Stop at the exact final pose.
@@ -729,6 +738,7 @@ if (preview) {
   }
   function onFrame(f) {
     if (view) {
+      view.simulationCost(f.stepMs);
       const now = performance.now();
       if (f.tick > tick && presented >= 0 && f.tick - presented < 18) {
         // Start at the last displayed position, even when snapshots arrive

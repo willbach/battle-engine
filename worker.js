@@ -460,7 +460,7 @@ async function ce(e) {
     u >= 1e3 / 30 && (p += Math.floor(u / (1e3 / 30)), u %= 1e3 / 30);
     const w = performance.now() - t;
     r && !v && !Z || oe(v, w);
-  }, 1e3 / 30);
+  }, r ? 4 : 1e3 / 30);
   function oe(i, t) {
     const v = h.pop();
     if (!v) return;
