@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>Siege range · Fieldwork</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #171e1c;
+      color: #f4eedc;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: 3vw;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      font: normal clamp(32px, 4vw, 48px) Georgia;
+      margin: 5px 0 24px;
+    }
+    small,
+    output {
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font: 600 12px monospace;
+      color: #e3c587;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      background: #232d29;
+      border: 1px solid #49534a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    article {
+      position: relative;
+      background: #35433a;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+    form {
+      padding: 24px;
+    }
+    label {
+      display: block;
+      color: #cad2c8;
+      font-size: 13px;
+      width: 100%;
+      margin-bottom: 13px;
+    }
+    select,
+    button,
+    input {
+      display: block;
+      background: #18211e;
+      color: inherit;
+      font: inherit;
+      width: 100%;
+      border: 1px solid #546056;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 5px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #e3c587;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    #fire {
+      background: #e5c181;
+      color: #1b2921;
+      font-weight: 650;
+    }
+    hr {
+      border: 0;
+      border-bottom: 1px solid #536059;
+      margin: 20px 0;
+    }
+    progress {
+      width: 100%;
+      accent-color: #e4bf79;
+      margin: 12px 0 0;
+    }
+    #status {
+      min-height: 44px;
+      font-size: 13px;
+      color: #cad2c8;
+    }
+    footer {
+      font-size: 13px;
+      color: #bac4b9;
+      margin: 16px 0;
+    }
+    #speed {
+      width: 86px;
+    }
+    @media (max-width: 780px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      article {
+        height: 400px;
+      }
+      form {
+        padding: 16px;
+      }
+    }
+    .viewtools {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: #17201dda;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px #0003;
+    }
+    .viewtools button {
+      margin: 0;
+      width: auto;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: #293833;
+      color: #f7ecd5;
+    }
+    #siege3d {
+      cursor: grab;
+    }
+    #siege3d:active {
+      cursor: grabbing;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Fieldwork &nbsp; / &nbsp; Fortifications</small>
+        <h1>Siege range</h1>
+        <a style="color: #e3c587" href="./assault.html">Wall assault →</a>
+      </div>
+      <div class="row">
+        <button id="pause">Pause</button
+        ><select id="speed" aria-label="Speed">
+          <option value="1">1×</option>
+          <option value="3" selected>3×</option>
+          <option value="6">6×</option>
+        </select>
+      </div>
+    </header>
+    <section>
+      <article>
+        <canvas
+          aria-label="Siege range with attackers in gold and defenders in blue"
+        ></canvas>
+      </article>
+      <form id="config">
+        <label>Siege engine<select id="weapon"></select></label>
+        <div class="row">
+          <label
+            >Target<select id="kind">
+              <option value="gate">Gate</option>
+              <option value="curtain">Wall</option>
+              <option value="palisade">Palisade</option>
+              <option value="rampart">Rampart</option>
+            </select></label
+          >
+          <label>Material<select id="material"></select></label>
+        </div>
+        <div class="row">
+          <label
+            >Height (m)<input
+              id="height"
+              type="number"
+              min="2"
+              max="30"
+              step=".1"
+              value="4" /></label
+          ><label
+            >Thickness (m)<input
+              type="number"
+              id="width"
+              min=".1"
+              max="4"
+              step=".1"
+              value="1"
+          /></label>
+        </div>
+        <label
+          >Strength (points)<input
+            id="strength"
+            type="number"
+            placeholder="Automatic"
+            min="1"
+            max="1000000"
+        /></label>
+        <button id="reset">Reset defenses</button>
+        <hr />
+        <div class="row"><small>Integrity</small><output id="hp"></output></div>
+        <progress id="health"></progress>
+        <div id="status" role="status">Loading the battlefield…</div>
+        <button type="button" id="fire" disabled>Start bombardment</button>
+        <div class="row">
+          <button type="button" id="gate" disabled>Open gate</button
+          ><button type="button" id="advance" disabled>Advance</button>
+        </div>
+      </form>
+    </section>
+    <footer>
+      Gold troops attack from the south. Blue troops defend the court. Break the
+      center section or open the gate, then advance. Changing a setting resets
+      the scene. The values are game settings.
+    </footer>
+  </main>
+  <script type="module" src="./siege.js"></script>
+</html>

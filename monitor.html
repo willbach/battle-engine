@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fieldwork · Simulation monitor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #121d20;
+      color: #efeee3;
+      margin: 0;
+      font: 15px system-ui;
+    }
+    main {
+      width: min(1050px, 94%);
+      margin: 4vh auto;
+    }
+    header,
+    section,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    small {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #aabfbb;
+    }
+    h1 {
+      font: normal clamp(27px, 4vw, 40px) Georgia;
+      margin: 7px 0;
+    }
+    button,
+    select {
+      background: #243335;
+      color: inherit;
+      border: 1px solid #546462;
+      border-radius: 5px;
+      font: inherit;
+      padding: 9px 13px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #toggle {
+      color: #112324;
+      background: #d6e5c4;
+    }
+    section {
+      margin: 18px 0 8px;
+    }
+    strong {
+      font-size: 20px;
+    }
+    #north {
+      color: #f3a681;
+    }
+    #south {
+      color: #7fd2e0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: min(62vh, 75vw);
+      border: 1px solid #46565a;
+      border-radius: 6px;
+    }
+    footer {
+      margin-top: 12px;
+      color: #b9c9c4;
+      font-variant-numeric: tabular-nums;
+    }
+    p {
+      color: #c6ccb9;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Fieldwork / Browser engine</small>
+        <h1>Simulation monitor</h1>
+      </div>
+      <nav>
+        <a style="color: #ecd39b" href="./assault.html">Wall assault</a>
+        <a style="color: #ecd39b" href="./agincourt.html">Play Agincourt</a>
+        <select id="capacity" aria-label="Soldier capacity">
+          <option value="2000">2,000 soldiers</option>
+          <option value="4000">4,000 soldiers</option>
+          <option selected value="10000">10,000 soldiers</option>
+          <option value="25000">25,000 soldiers</option>
+        </select>
+        <button id="toggle" disabled>Start battle</button>
+        <button id="reset">Reset</button>
+      </nav>
+    </header>
+    <section>
+      <strong id="south">South</strong
+      ><span id="status" role="status">Loading</span
+      ><strong id="north">North</strong>
+    </section>
+    <canvas aria-label="Live overhead view of two opposing armies"></canvas>
+    <footer>
+      <span id="clock"></span><span id="cost"></span><span id="memory"></span>
+    </footer>
+    <p>
+      Each dot represents one soldier. Both armies use the tactical AI. This
+      example draws positions from the worker on a 2D canvas.
+    </p>
+  </main>
+  <script type="module">
+    import { createBattle } from "./fieldwork.js";
+    const get = (id) => document.getElementById(id);
+    const canvas = document.querySelector("canvas"),
+      ctx = canvas.getContext("2d", { alpha: false });
+    let battle,
+      started = false,
+      running = false,
+      points,
+      sideSize;
+    const format = (n) => n.toLocaleString("en-US");
+    function draw() {
+      if (!points) return;
+      const scale = Math.min(2, devicePixelRatio);
+      const w = Math.round(canvas.clientWidth * scale),
+        h = Math.round(canvas.clientHeight * scale);
+      if (w !== canvas.width || h !== canvas.height) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.fillStyle = "#1d2b2c";
+      ctx.fillRect(0, 0, w, h);
+      const s = Math.min(w / 375, h / 313),
+        dot = Math.max(1, s * 0.87);
+      ctx.fillStyle = "#304141";
+      for (let i = -200; i <= 200; i += 25) {
+        ctx.fillRect(w / 2 + i * s, 0, 1, h);
+        ctx.fillRect(0, h / 2 + i * s, w, 1);
+      }
+      for (let side = 0; side < 2; side++) {
+        ctx.fillStyle = side ? "#f3a681" : "#7fd2e0";
+        for (let i = side * sideSize; i < (side + 1) * sideSize; i++) {
+          if (points[3 * i + 2] > 0)
+            ctx.fillRect(
+              Math.round(w / 2 + points[3 * i] * s),
+              Math.round(h / 2 + points[3 * i + 1] * s),
+              dot,
+              dot,
+            );
+        }
+      }
+    }
+    function frame({ meta, soldiers, tick, dropped, stepMs, bytes, speed }) {
+      if (!points) return;
+      for (let i = 0, j = 0; i < soldiers.length; i += 8, j += 3) {
+        points[j] = soldiers[i];
+        points[j + 1] = soldiers[i + 1];
+        points[j + 2] = soldiers[i + 4];
+      }
+      draw();
+      get("south").textContent = "South · " + format(meta[3]);
+      get("north").textContent = "North · " + format(meta[4]);
+      get("status").textContent =
+        meta[0] === 2
+          ? ["South wins", "North wins", "Draw"][meta[1]]
+          : meta[0] === 0
+            ? "Deployment"
+            : speed
+              ? "In battle"
+              : "Paused";
+      get("toggle").disabled = meta[0] === 2;
+      if (meta[0] === 2) get("toggle").textContent = "Finished";
+      get("clock").textContent =
+        "Tick " + format(tick) + " · " + dropped + " skipped";
+      get("cost").textContent = stepMs.toFixed(2) + " ms / simulation step";
+      get("memory").textContent = (bytes / 1048576).toFixed(1) + " MiB WASM";
+    }
+    async function load() {
+      battle?.close();
+      points = null;
+      started = running = false;
+      get("toggle").disabled = true;
+      get("toggle").textContent = "Start battle";
+      get("status").textContent = "Loading";
+      const size = +get("capacity").value;
+      const next = (battle = createBattle({
+        size,
+        onFrame: frame,
+        onEvent: (e) => {
+          get("status").textContent = e.message;
+        },
+      }));
+      try {
+        const { formations } = await next.ready;
+        if (next !== battle) return;
+        points = new Float32Array(size * 3);
+        sideSize = size / 2;
+        battle.send({
+          type: "configure",
+          ids: Array.from({ length: formations }, (_, i) => i),
+          kind: 0,
+        });
+      } catch (error) {
+        if (next === battle) get("status").textContent = error.message;
+      }
+    }
+    get("toggle").onclick = () => {
+      if (!started) battle.send({ type: "begin", ai: true, both: true });
+      started = true;
+      running = !running;
+      battle.send({ type: "speed", value: running ? 1 : 0 });
+      get("toggle").textContent = running ? "Pause" : "Resume";
+    };
+    get("reset").onclick = get("capacity").onchange = load;
+    window.addEventListener("resize", draw);
+    load();
+  </script>
+</html>

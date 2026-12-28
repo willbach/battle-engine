@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>Agincourt · Fieldwork</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #121c1d;
+      color: #f5f0df;
+      font: 15px/1.45 system-ui;
+      margin: auto;
+      max-width: 1180px;
+      padding: 2vw;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font: 40px Georgia;
+      margin: 0;
+    }
+    small,
+    label {
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #b9c9bf;
+      font-size: 11px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 315px;
+      gap: 24px;
+      margin-top: 16px;
+    }
+    figure {
+      margin: 0;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      cursor: crosshair;
+      border: 1px solid #57665d;
+    }
+    aside {
+      border-top: 1px solid #4d6059;
+      padding-top: 14px;
+    }
+    button,
+    select {
+      background: #203032;
+      color: inherit;
+      font: inherit;
+      border: 1px solid #526563;
+      border-radius: 5px;
+      padding: 9px 13px;
+      cursor: pointer;
+    }
+    button:disabled,
+    select:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button:hover:enabled,
+    button[aria-pressed="true"] {
+      border-color: #e4c78c;
+      background: #38443c;
+    }
+    button#play {
+      background: #ecd39b;
+      color: #142223;
+      font-weight: 650;
+      min-width: 100px;
+    }
+    #groups {
+      display: grid;
+      gap: 6px;
+      margin: 6px 0 16px;
+    }
+    #groups button {
+      display: flex;
+      justify-content: space-between;
+    }
+    #orders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    #ambush {
+      grid-column: 1 / -1;
+    }
+    #surprise {
+      color: #ffb79a;
+    }
+    #resolve-panel {
+      padding: 10px 0;
+      border-top: 1px solid #53605c;
+    }
+    #resolve-panel p {
+      margin: 5px 0 8px;
+      font-size: 13px;
+    }
+    #resolve-panel summary {
+      color: #ecd39b;
+      cursor: pointer;
+    }
+    #message {
+      color: #edd297;
+      min-height: 44px;
+    }
+    #clock,
+    #totals {
+      font-variant-numeric: tabular-nums;
+    }
+    #totals {
+      margin-bottom: 9px;
+      font-size: 16px;
+    }
+    #eng {
+      color: #87e2ff;
+    }
+    #fra {
+      color: #ff9782;
+    }
+    p,
+    figcaption {
+      color: #bbc9be;
+      font-size: 14px;
+    }
+    figcaption {
+      margin-top: 7px;
+    }
+    #clock {
+      font-size: 20px;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #425450;
+      margin: 16px 0;
+    }
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      body {
+        padding: 14px;
+      }
+      h1 {
+        font-size: 32px;
+      }
+      header {
+        gap: 14px;
+      }
+      #groups {
+        grid-template-columns: 1fr 1fr;
+      }
+      #groups button {
+        font-size: 13px;
+        padding: 6px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+    }
+    #tools {
+      margin: 12px 0;
+      justify-content: flex-start;
+    }
+    #tools > * {
+      font-size: 13px;
+      padding: 7px;
+    }
+    input {
+      width: 102px;
+      background: #203032;
+      border: 1px solid #526563;
+      color: white;
+      border-radius: 4px;
+    }
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+    #legend i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 4px;
+    }
+    #load {
+      cursor: pointer;
+    }
+    canvas {
+      aspect-ratio: 1;
+      touch-action: none;
+    }
+  </style>
+  <header>
+    <div>
+      <small>Fieldwork &nbsp; / &nbsp; 25 October 1415</small>
+      <h1>Agincourt</h1>
+    </div>
+    <div class="row">
+      <span id="clock">0 / 150 s</span><button id="play" disabled>Start</button
+      ><button id="watch" disabled>Watch battle</button
+      ><button id="reset">Reset</button>
+    </div>
+  </header>
+  <div class="row" id="tools">
+    <button id="mode">2D map</button><button id="home">Overview</button
+    ><button id="focus">View group</button
+    ><button id="follow" aria-pressed="false">Follow action</button>
+    <select id="region" aria-label="Landscape"></select
+    ><input id="seed" aria-label="Seed" placeholder="Seed" /><button
+      id="generate"
+    >
+      Generate</button
+    ><button id="season" aria-label="Growing season"></button
+    ><button id="shuffle">Random seed</button
+    ><button id="restore">Agincourt</button><button id="save">Export</button
+    ><label id="load"
+      >Load JSON<input type="file" id="file" accept=".json" hidden
+    /></label>
+  </div>
+  <div id="note" role="status"></div>
+  <main>
+    <figure>
+      <div class="row" id="totals">
+        <strong id="eng">England</strong><small id="phase">Deployment</small
+        ><strong id="fra">France</strong>
+      </div>
+      <canvas
+        width="1120"
+        height="1120"
+        aria-label="Battlefield with France above and England below"
+      ></canvas>
+      <div id="legend"></div>
+      <figcaption>
+        Each dot represents one soldier. The gold bars mark stakes. The brown
+        field is mud. Dark green marks woods. The map and formations are
+        estimates.
+      </figcaption>
+    </figure>
+    <aside>
+      <div class="row">
+        <label for="side">Command</label
+        ><select id="side">
+          <option value="0">England</option>
+          <option value="1">France</option>
+        </select>
+      </div>
+      <p>
+        France must hold the dashed area alone for 10 seconds. England must deny
+        it for 150 seconds. Either army can win by routing the other.
+      </p>
+      <div id="score">French control · 0 s</div>
+      <hr />
+      <label>Battle groups</label>
+      <div id="groups"></div>
+      <div class="row">
+        <label for="signal">Signal</label
+        ><select id="signal"></select>
+      </div>
+      <div class="row">
+        <label for="pace">Next order</label
+        ><select id="pace">
+          <option value="walk">Walk</option>
+          <option value="run">Run</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="density">Spacing</label
+        ><select id="density" disabled>
+          <option value="0">Loose</option>
+          <option value="1" selected>Standard</option>
+          <option value="2">Close · walk only</option>
+        </select>
+        <button id="sidearm" hidden>Draw sidearm</button>
+      </div>
+      <div id="orders">
+        <button>Hold</button><button>Move</button><button>Attack</button
+        ><button>Retreat</button>
+        <button id="ambush" disabled>Ambush</button>
+      </div>
+      <p id="surprise" hidden></p>
+      <section id="resolve-panel">
+        <small>Formation morale</small>
+        <p id="resolve"></p>
+        <p id="stamina"></p>
+        <details>
+          <summary>Ambush and concealment</summary>
+          <p>
+            Select Ambush to stop and hold fire. Wait for 3 seconds of
+            continuous concealment during battle. Select Attack and click a
+            visible enemy. For melee, start within 40 metres and reach the enemy
+            within 5 seconds of detection. Select Hold to cancel.
+          </p>
+          <p>
+            A prepared formation can also spring an ambush on its own first
+            attack. The enemy loses 18 morale from the front, 30 from the flank
+            or 42 from the rear. Only the strongest surprise counts for 6
+            seconds. The attacker must wait 30 seconds before preparing again.
+          </p>
+          <p>
+            At least 90% of a formation must have suitable cover. Light infantry
+            in light armor can walk through tall grass and groves while hidden.
+            Medium armor requires a stop there. Heavy troops must stop in thick
+            forest. Cavalry cannot hide in tall grass.
+          </p>
+          <p>
+            Sparse woods lose cover when leaves fall. Dense evergreen stands
+            retain cover. Tall grass, reeds and grain must grow high enough to
+            hide troops. A harvest removes crop cover. The month button opens
+            the seasonal settings.
+          </p>
+          <p>
+            Running and routing expose troops. Combat reveals them for 8
+            seconds. Nearby enemies can detect troops in cover. Heavier
+            equipment increases detection distance. Spectators can see both
+            sides.
+          </p>
+        </details>
+        <details>
+          <summary>Marching and stamina</summary>
+          <p>
+            Allies can pass through loose and standard ranks. Close ranks force
+            a detour and can only walk. Archers must draw a sidearm before
+            closing ranks. Using bows again opens close ranks to standard
+            spacing. During battle use a signal that supports Hold to change
+            weapons or spacing.
+          </p>
+          <p>
+            Choose a pace before you send a move, attack or retreat order.
+            Walking costs stamina only on wet farmland or broken ground. On that
+            ground, walking uses one quarter of the base running cost per
+            second.
+          </p>
+          <p>
+            Rain adds no ground penalty on grass or in forests. Wet farmland
+            adds 10% for light troops, 20% for medium troops and 40% for heavy
+            troops. Broken ground adds 50% for heavy infantry. Rest to recover
+            stamina.
+          </p>
+        </details>
+        <div class="row">
+          <button id="leader">Find leader</button
+          ><button id="rally" disabled>Rally</button>
+        </div>
+        <p id="leader-info"></p>
+        <details>
+          <summary>Rally rules</summary>
+          <p>
+            Below 55 morale, troops are shaken. Below 38 they waver. Below 23
+            they flee and ignore orders. At 5 or less, or below 18% strength,
+            they break permanently.
+          </p>
+          <p>
+            The leader can restore up to 30 morale within
+            <span id="rally-radius">48</span> field units. Keep enemies at least
+            25 units from the troops. Fatigue of 85 or more blocks the leader or
+            the receiving formation. A successful rally needs
+            <span id="rally-delay">45</span> seconds to recharge.
+          </p>
+        </details>
+      </section>
+      <div id="message" role="status">Loading the armies…</div>
+      <p id="info"></p>
+      <hr />
+      <small>Field report</small>
+      <p id="report"></p>
+      <small
+        ><a
+          style="color: inherit"
+          href="./THIRD_PARTY_NOTICES.txt"
+          target="_blank"
+          rel="noopener"
+          >Character and motion credits ↗</a
+        ></small
+      >
+    </aside>
+  </main>
+  <script type="module" src="./agincourt.js"></script>
+</html>

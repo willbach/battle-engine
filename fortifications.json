@@ -1,0 +1,223 @@
+{
+  "barricade": {
+    "name": "Timber barricade",
+    "material": "timber",
+    "height": 1.25,
+    "width": 0.8,
+    "protection": 50,
+    "pitch": 0,
+    "arc": 75
+  },
+  "sandbags": {
+    "name": "Sandbags",
+    "material": "earth",
+    "height": 1.2,
+    "width": 1,
+    "protection": 60,
+    "pitch": 0,
+    "arc": 75
+  },
+  "gabion": {
+    "name": "Gabions",
+    "material": "earth",
+    "height": 1.35,
+    "width": 1,
+    "protection": 65,
+    "pitch": 0,
+    "arc": 75
+  },
+  "breastwork": {
+    "name": "Earth breastwork",
+    "material": "earth",
+    "height": 1.35,
+    "width": 1.4,
+    "protection": 70,
+    "pitch": 0,
+    "arc": 75
+  },
+  "trench": {
+    "name": "Trench firing lip",
+    "material": "earth",
+    "height": 1.4,
+    "width": 1,
+    "protection": 75,
+    "pitch": 0,
+    "arc": 70
+  },
+  "lowWall": {
+    "name": "Dry stone wall",
+    "material": "stone",
+    "height": 1.3,
+    "width": 0.8,
+    "protection": 65,
+    "pitch": 0,
+    "arc": 75,
+    "boundary": true
+  },
+  "palisade": {
+    "name": "Palisade with ports",
+    "material": "timber",
+    "height": 3,
+    "width": 0.7,
+    "protection": 75,
+    "pitch": 2,
+    "arc": 40
+  },
+  "parapet": {
+    "name": "Stone parapet",
+    "material": "stone",
+    "height": 1.45,
+    "width": 1,
+    "protection": 75,
+    "pitch": 0,
+    "arc": 70
+  },
+  "battlement": {
+    "name": "Battlement",
+    "material": "stone",
+    "height": 2.4,
+    "width": 1,
+    "protection": 80,
+    "pitch": 2.5,
+    "arc": 55
+  },
+  "loophole": {
+    "name": "Loopholed wall",
+    "material": "stone",
+    "height": 3.2,
+    "width": 1,
+    "protection": 90,
+    "pitch": 2,
+    "arc": 30
+  },
+  "embrasure": {
+    "name": "Gun embrasure",
+    "material": "earth",
+    "height": 2.5,
+    "width": 1.6,
+    "protection": 80,
+    "pitch": 4,
+    "arc": 35
+  },
+  "casemate": {
+    "name": "Casemate front",
+    "material": "stone",
+    "height": 3.7,
+    "width": 1.6,
+    "protection": 90,
+    "pitch": 4,
+    "arc": 30
+  },
+  "window": {
+    "name": "Fortified window",
+    "material": "plaster",
+    "height": 3.3,
+    "width": 0.7,
+    "protection": 65,
+    "pitch": 3,
+    "arc": 50
+  },
+  "curtain": {
+    "name": "Curtain wall",
+    "material": "stone",
+    "height": 6,
+    "width": 2,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "rampart": {
+    "name": "Solid rampart",
+    "material": "earth",
+    "height": 4,
+    "width": 3,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "gate": {
+    "name": "Closed gate",
+    "material": "timber",
+    "height": 4,
+    "width": 1,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "facade": {
+    "name": "Building wall",
+    "material": "plaster",
+    "height": 4,
+    "width": 0.8,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "fieldWall": {
+    "name": "Stone field wall",
+    "material": "stone",
+    "height": 0.9144,
+    "width": 0.55,
+    "protection": 60,
+    "pitch": 0,
+    "arc": 75,
+    "boundary": true
+  },
+  "railFence": {
+    "name": "Wooden rail fence",
+    "material": "timber",
+    "height": 1.2192,
+    "width": 0.18,
+    "protection": 50,
+    "pitch": 0,
+    "arc": 75,
+    "boundary": true
+  },
+  "picketFence": {
+    "name": "Picket fence",
+    "material": "timber",
+    "height": 0.9144,
+    "width": 0.15,
+    "protection": 50,
+    "pitch": 0,
+    "arc": 75,
+    "boundary": true
+  },
+  "boardFence": {
+    "name": "Board fence",
+    "material": "timber",
+    "height": 1.8288,
+    "width": 0.18,
+    "protection": 55,
+    "pitch": 0,
+    "arc": 75,
+    "boundary": true
+  },
+  "portcullis": {
+    "name": "Portcullis",
+    "material": "iron",
+    "height": 4,
+    "width": 0.5,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "drawbridge": {
+    "name": "Drawbridge",
+    "material": "timber",
+    "height": 5,
+    "width": 0.6,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  },
+  "gatehouse": {
+    "name": "Gatehouse",
+    "material": "stone",
+    "height": 8,
+    "width": 3,
+    "protection": 100,
+    "pitch": 0,
+    "arc": 0
+  }
+}
