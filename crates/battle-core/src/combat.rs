@@ -74,6 +74,9 @@ impl World {
             if self.units[id].ambush && self.units[id].target.is_none() {
                 continue;
             }
+            if self.reacting(id) {
+                continue;
+            }
             // Tactical movement has priority over automatic attack movement.
             if (self.automated(id) || self.units[id].control.mode == 3)
                 && self.units[id].repositioning

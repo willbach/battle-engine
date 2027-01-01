@@ -275,6 +275,9 @@ impl World {
         }
         if scenario::ACTIVE {
             self.advance_attackers();
+            if self.ticks % 45 == 0 {
+                self.adapt_scenario();
+            }
         }
         if self.difficulty > 0 && (self.ai || self.player_ai) && self.ticks % 15 == 1 {
             self.update_ambush_ai();

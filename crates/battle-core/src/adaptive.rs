@@ -1,0 +1,357 @@
+// Scenario AI. Evaluate against immutable positions and visibility, then commit.
+// A doctrine changes orders only. No statistics or combat rolls are modified.
+use crate::*;
+
+#[derive(Clone, Copy, Deserialize)]
+pub(crate) enum Doctrine {
+    #[serde(rename = "Shield line")]
+    Shield,
+    #[serde(rename = "Deep ranks")]
+    Deep,
+    #[serde(rename = "Successive lines")]
+    Reserve,
+    #[serde(rename = "Missile screen")]
+    Screen,
+    #[serde(rename = "Mounted wings")]
+    Wings,
+    #[serde(rename = "Shock charge")]
+    Shock,
+    #[serde(rename = "Pike blocks")]
+    Pike,
+    #[serde(rename = "Volley line")]
+    Volley,
+    #[serde(rename = "Column assault")]
+    Column,
+    #[serde(rename = "Dispersed advance")]
+    Loose,
+    #[serde(rename = "Assault waves")]
+    Waves,
+}
+
+#[derive(Clone, Copy)]
+struct Policy {
+    // Withdrawal morale, maximum counterattack reach, flank offset, support radius.
+    nerve: f32,
+    reach: f32,
+    width: f32,
+    support: f32,
+}
+impl Doctrine {
+    fn policy(self) -> Policy {
+        use Doctrine::*;
+        let (nerve, reach, width, support) = match self {
+            Shield => (32., 28., 0., 42.),
+            Deep => (27., 42., 0., 32.),
+            Reserve => (40., 40., 0., 65.),
+            Screen => (46., 32., 12., 44.),
+            Wings => (37., 78., 30., 36.),
+            Shock => (24., 72., 16., 30.),
+            Pike => (29., 34., 0., 38.),
+            Volley => (39., 35., 0., 50.),
+            Column => (26., 62., 0., 35.),
+            Loose => (42., 52., 20., 45.),
+            Waves => (30., 56., 0., 48.),
+        };
+        Policy {
+            nerve,
+            reach,
+            width,
+            support,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Default, Debug)]
+pub(crate) struct Reaction {
+    until: u32,
+    retry: u32,
+    last: Point,
+    origin: Point,
+    kind: usize,
+    count: u32,
+}
+const RELIEVE: usize = 1;
+const SUPPORT: usize = 2;
+const FLANK: usize = 3;
+const ADVANCE: usize = 4;
+const RELOCATE: usize = 5;
+
+struct Move {
+    id: usize,
+    kind: usize,
+    destination: Point,
+    facing: f32,
+    priority: i32,
+    run: bool,
+}
+impl World {
+    pub fn reaction_count(&self, id: usize) -> u32 {
+        self.units.get(id).map_or(0, |u| u.reaction.count)
+    }
+    pub fn reaction_kind(&self, id: usize) -> usize {
+        self.units.get(id).map_or(0, |u| u.reaction.kind)
+    }
+    pub(crate) fn reacting(&self, id: usize) -> bool {
+        let u = &self.units[id];
+        scenario::ACTIVE
+            && self.ticks < u.reaction.until
+            && !u.route.is_empty()
+            && !u.control.manual
+            && u.control.mode == 0
+            && !u.hold
+            && if id < PER_SIDE {
+                self.player_ai
+            } else {
+                self.ai
+            }
+    }
+    pub(crate) fn adapt_scenario(&mut self) {
+        let (rules, objective, limit) = scenario::adaptive_rules();
+        let mut pending = Vec::new();
+        for (side, rule) in rules.into_iter().enumerate() {
+            let Some(rule) = rule else { continue };
+            if !(if side == 0 { self.player_ai } else { self.ai }) {
+                continue;
+            }
+            let policy = rule.policy();
+            let base = side * PER_SIDE;
+            let active = |i: usize| {
+                let u = &self.units[i];
+                u.alive > 0 && !u.routed && !u.withdrawn
+            };
+            let allies: Vec<_> = (base..base + PER_SIDE).filter(|&i| active(i)).collect();
+            let enemy = (1 - side) * PER_SIDE;
+            let seen: Vec<_> = (enemy..enemy + PER_SIDE)
+                .filter(|&i| active(i) && self.visible_to(i, side))
+                .collect();
+            let mut moves = Vec::new();
+            let late = self.combat_ticks >= limit - limit / 4;
+            for &id in &allies {
+                let u = &self.units[id];
+                if u.control.manual
+                    || u.control.mode != 0
+                    || u.ambush
+                    || u.trap.is_some()
+                    || u.searching
+                    || u.crossing.is_some()
+                    || u.detour.is_some()
+                    || !u.waypoints.is_empty()
+                    || !u.gun_fire.is_empty()
+                    || self.assault.locked(id)
+                    || u.reaction.retry > self.ticks
+                    || scenario::awaiting_advance(id, self.ticks.saturating_sub(1))
+                    || scenario::ford(u.position)
+                    || scenario::surface(u.position) == b'b'
+                {
+                    continue;
+                }
+                let spec = self.active_spec(id);
+                if spec.category == Category::Siege {
+                    continue;
+                }
+                let pos = u.position;
+                let mounted = spec.category == Category::Cavalry;
+                let ranged = spec.range > 0. && u.ammo > 0;
+                let nearest = seen
+                    .iter()
+                    .map(|&j| (j, pos.dist(self.units[j].position)))
+                    .filter(|&(_, d)| d <= self.sight())
+                    .min_by(|a, b| a.1.total_cmp(&b.1));
+                let (target, d) = nearest.map_or((objective, f32::INFINITY), |(j, d)| {
+                    (self.units[j].position, d)
+                });
+                // Do not turn units in melee, break a prepared defense or abandon a wall.
+                if d < 10. || scenario::forts().is_some_and(|f| f.defending(pos, target)) {
+                    continue;
+                }
+                let toward = target.sub(pos).norm();
+                let right = Point {
+                    x: toward.z,
+                    z: -toward.x,
+                };
+                // Prefer the outside shoulder, including on approaches from the east or west.
+                let sign = if pos.sub(objective).dot(right) < 0. {
+                    -1.
+                } else {
+                    1.
+                };
+                let stressed = u.morale < policy.nerve
+                    || u.fatigue > 82.
+                    || (u.alive * 2 < u.initial_size && u.morale < 55.);
+                let danger = nearest.is_some() && d < 42. && toward.dot(front(u.angle)) < 0.25;
+                let threatened = allies
+                    .iter()
+                    .filter_map(|&j| {
+                        if j == id {
+                            return None;
+                        }
+                        let a = &self.units[j];
+                        let gap = a.position.dist(pos);
+                        if gap > policy.support || gap < 12. || a.position.dist(target) > 32. {
+                            return None;
+                        }
+                        let flank = target.sub(a.position).norm().dot(front(a.angle)) < 0.3;
+                        (flank || a.morale < 42. || a.alive * 3 < a.initial_size * 2)
+                            .then_some((a.position, gap))
+                    })
+                    .min_by(|a, b| a.1.total_cmp(&b.1));
+                let idle = u.route.is_empty();
+                let guarding = side == 0
+                    && pos.dist(objective) < 28.
+                    && !matches!(
+                        rule,
+                        Doctrine::Shock | Doctrine::Column | Doctrine::Wings | Doctrine::Deep
+                    );
+                let (kind, aim, priority) = if stressed
+                    && d < 38.
+                    && !guarding
+                    && u.reaction.kind != RELIEVE
+                {
+                    (RELIEVE, pos.sub(toward.mul(14.)), 100)
+                } else if stressed && !late {
+                    continue;
+                } else if danger && !ranged {
+                    (SUPPORT, pos.add(toward.mul((d - 7.).min(12.))), 90)
+                } else if let Some((a, _)) =
+                    threatened.filter(|_| nearest.is_some() && d > 20. && !guarding && !ranged)
+                {
+                    (SUPPORT, a.add(target.sub(a).norm().mul(7.)), 80)
+                } else if side == 0 && self.control[1] > 0. && pos.dist(objective) > 18. {
+                    (SUPPORT, objective, 85)
+                } else if side == 1 && late && pos.dist(objective) > 20. && idle {
+                    (ADVANCE, objective, 72)
+                } else if ranged
+                    && (u.blocked_fire
+                        || (matches!(rule, Doctrine::Screen | Doctrine::Loose) && d < 21.))
+                    && idle
+                    && nearest.is_some()
+                {
+                    (
+                        RELOCATE,
+                        pos.add(right.mul(sign * 12.)).sub(toward.mul(8.)),
+                        65,
+                    )
+                } else if ranged && d <= self.ranged_reach(spec, pos, target) && u.ammo > 0 {
+                    continue;
+                } else if mounted
+                    && policy.width > 0.
+                    && d > 26.
+                    && d < policy.reach
+                    && u.reaction.kind != FLANK
+                    && !guarding
+                {
+                    (FLANK, target.add(right.mul(sign * policy.width)), 55)
+                } else if idle
+                    && ranged
+                    && d > self.ranged_reach(spec, pos, target)
+                    && d.is_finite()
+                    && matches!(rule, Doctrine::Screen | Doctrine::Loose | Doctrine::Volley)
+                    && !guarding
+                {
+                    (
+                        ADVANCE,
+                        pos.add(toward.mul(d - self.ranged_reach(spec, pos, target) * 0.85)),
+                        50,
+                    )
+                } else if idle && !ranged && d >= 10. && d < policy.reach && (!guarding || d < 25.)
+                {
+                    (ADVANCE, pos.add(toward.mul(d - 5.)), 45)
+                } else if idle && side == 1 && pos.dist(objective) > 24. && self.ticks > 180 {
+                    (ADVANCE, objective, 30)
+                } else {
+                    continue;
+                };
+                let aim = pos.add(aim.sub(pos).norm().mul(aim.dist(pos).min(32.)));
+                let mut best = None;
+                for offset in [0., 8., -8.] {
+                    let p = aim.add(right.mul(offset));
+                    if p.x.abs() > 140.
+                        || p.z.abs() > 140.
+                        || p.dist(pos) < 5.
+                        || (u.reaction.count > 0
+                            && self.ticks < u.reaction.retry + 180
+                            && p.dist(u.reaction.origin) < 8.)
+                        || (u.reaction.kind == kind
+                            && self.ticks < u.reaction.retry + 180
+                            && p.dist(u.reaction.last) < 6.)
+                        || !navigation::clear_segment_on(self.map, pos, p, spec)
+                    {
+                        continue;
+                    }
+                    let score = scenario::speed(p, mounted) * 6.
+                        + (scenario::height(p) - scenario::height(pos)).clamp(-5., 5.)
+                        - offset.abs() * 0.32
+                        - allies
+                            .iter()
+                            .filter(|&&j| j != id && self.units[j].position.dist(p) < 9.)
+                            .count() as f32
+                            * 6.;
+                    if best.is_none_or(|(v, _)| score > v) {
+                        best = Some((score, p));
+                    }
+                }
+                if let Some((_, destination)) = best {
+                    let run = u.fatigue < 60.
+                        && (kind == FLANK
+                            || kind == SUPPORT
+                            || (kind == ADVANCE
+                                && !ranged
+                                && (mounted
+                                    || matches!(rule, Doctrine::Shock | Doctrine::Column))));
+                    moves.push(Move {
+                        run,
+                        id,
+                        kind,
+                        destination,
+                        facing: facing_to(
+                            if destination.dist(target) < 1. {
+                                pos
+                            } else {
+                                destination
+                            },
+                            target,
+                        ),
+                        priority,
+                    });
+                }
+            }
+            // Rotate equal-priority orders; budget pathfinding separately per side.
+            moves.sort_by_key(|m| (-m.priority, (m.id + self.ticks as usize / 45) % PER_SIDE));
+            let mut chosen: Vec<Point> = Vec::new();
+            for m in moves {
+                if chosen.iter().any(|p| p.dist(m.destination) < 9.) {
+                    continue;
+                }
+                chosen.push(m.destination);
+                pending.push(m);
+                if chosen.len() >= 4 {
+                    break;
+                }
+            }
+        }
+        for m in pending {
+            self.set_running(m.id, m.run);
+            let u = &mut self.units[m.id];
+            // The entire short segment was checked for slope, barriers and terrain.
+            u.hold = false;
+            u.repositioning = false;
+            u.control.progress = f32::INFINITY;
+            u.control.retries = 0;
+            u.control.reason = 0;
+            u.goal = m.destination;
+            u.route.clear();
+            u.route.push_back(m.destination);
+            u.target = None;
+            u.facing = m.facing;
+            u.runup = 0.;
+            u.reaction = Reaction {
+                until: self.ticks + 75,
+                retry: self.ticks + 180,
+                last: m.destination,
+                origin: u.position,
+                kind: m.kind,
+                count: u.reaction.count + 1,
+            };
+        }
+    }
+}

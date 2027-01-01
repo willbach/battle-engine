@@ -66,6 +66,8 @@ pub(crate) fn rally_rules() -> Option<RallyRules> {
 #[derive(Deserialize)]
 struct Scenario {
     #[serde(default)]
+    doctrines: [Option<adaptive::Doctrine>; 2],
+    #[serde(default)]
     fortifications: Vec<fort::Segment>,
     #[serde(skip)]
     forts: fort::Index,
@@ -437,4 +439,13 @@ pub(crate) fn batteries(units: &mut [Formation]) -> Vec<fort::Battery> {
         }
     }
     result
+}
+
+pub(crate) fn adaptive_rules() -> ([Option<adaptive::Doctrine>; 2], Point, u32) {
+    let o = &field().objective;
+    let center = Point {
+        x: (o.y - 70.) * 2.5,
+        z: (125. - o.x) * 1.1,
+    };
+    (field().doctrines, center, o.limit * 30)
 }

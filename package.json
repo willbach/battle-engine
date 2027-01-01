@@ -16,7 +16,7 @@
     "build:arsenal": "node scripts/build-arsenal.mjs",
     "test:arsenal": "node --test tests/arsenal.test.mjs",
     "test:engine": "node scripts/check-browser-engine.mjs",
-    "test": "node --test tests/wasm.test.mjs tests/arsenal.test.mjs tests/defenses.test.mjs",
+    "test": "node --test tests/adaptive.test.mjs tests/wasm.test.mjs tests/arsenal.test.mjs tests/defenses.test.mjs",
     "test:browser": "playwright test",
     "setup:rust": "bash scripts/setup-rust.sh",
     "format": "prettier --write apps/web/src packages/protocol tests docs *.ts *.json README.md && bash scripts/format-rust.sh",

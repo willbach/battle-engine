@@ -2,6 +2,7 @@ pub use protection::item_reduction;
 mod protection;
 use protection::{Impact, Protection};
 mod advanced;
+mod adaptive;
 mod ambush_ai;
 mod army_plan;
 #[cfg(test)]
@@ -164,6 +165,7 @@ pub struct Spec {
 }
 #[derive(Clone, Debug)]
 pub struct Formation {
+    reaction: adaptive::Reaction,
     pub position: Point,
     pub goal: Point,
     pub angle: f32,
@@ -394,6 +396,7 @@ impl World {
                     std::f32::consts::PI
                 };
                 Formation {
+                    reaction: Default::default(),
                     position: p,
                     goal: p,
                     angle: a,

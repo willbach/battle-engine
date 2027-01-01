@@ -55,6 +55,16 @@ Use **Export** in the demo. Edit the JSON and use **Load JSON** to try it. Start
 
 To embed a battle in a site, copy the built `dist/engine/` directory and follow the [browser API guide](packages/browser/README.md). Serve the files over localhost or HTTPS. Keep the worker, WebAssembly modules and assets on the same origin. Opening HTML directly from disk will block the worker.
 
+### Adaptive orders
+
+The scenario engine accepts an optional pair of doctrine names in army order. For example, add `"doctrines": ["Shield line", "Mounted wings"]` to the scenario JSON. Use `null` for a side that should keep its existing orders. Omit the field to keep both sides unchanged.
+
+The supported names are Shield line, Deep ranks, Successive lines, Missile screen, Mounted wings, Shock charge, Pike blocks, Volley line, Column assault, Dispersed advance and Assault waves.
+
+An AI commander checks visible threats, losses, fatigue and the objective every 45 ticks. Each side can redirect up to four formations per check. A formation waits at least 180 ticks between adaptive orders. The engine keeps manual orders, scheduled reserves, crossings and wall assignments under their existing controllers. Doctrine changes movement orders and running pace. It gives no damage or morale bonus.
+
+In the scenario WASM module, `reaction_count(id)` counts adaptive orders since reset. `reaction_kind(id)` returns the last order. The codes are 0 for none, 1 for falling back, 2 for support, 3 for flanking, 4 for advancing and 5 for moving to a new firing position.
+
 ## Development
 
 | Command | Purpose |

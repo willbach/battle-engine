@@ -321,3 +321,12 @@ pub extern "C" fn siege_ai(unit: u32, foot: u32) -> u32 {
 pub extern "C" fn siege_ring(id: u32) -> u32 {
     WORLD.with(|w| w.borrow().siege_ring(id as usize))
 }
+
+#[no_mangle]
+pub extern "C" fn reaction_count(id: usize) -> u32 {
+    WORLD.with(|w| w.borrow().reaction_count(id))
+}
+#[no_mangle]
+pub extern "C" fn reaction_kind(id: usize) -> usize {
+    WORLD.with(|w| w.borrow().reaction_kind(id))
+}
