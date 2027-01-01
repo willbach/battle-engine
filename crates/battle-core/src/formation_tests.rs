@@ -1132,3 +1132,121 @@ fn trees_slow_riders_and_cancel_dense_forest_charge() {
         }
     }
 }
+
+fn armed_square(n: usize, angle: f32) -> World {
+    let mut w = field();
+    w.map = usize::MAX;
+    deploy(&mut w, 0, 3, n, 0.);
+    let keys = [
+        arsenal::weapon_id("flintlock-musket", 3, false).unwrap(),
+        arsenal::weapon_id("socket-bayonet", 3, true).unwrap(),
+    ];
+    let u = &mut w.units[0];
+    u.kit = arsenal::resolve(&w.specs, 3, keys);
+    u.position = Point::default();
+    u.angle = angle;
+    u.facing = angle;
+    u.reload = 0.;
+    u.morale = 70.;
+    u.fire = true;
+    w.set_density(0, 2);
+    w.units[0].cohesion = 1.;
+    w.units[0].target = Some(PER_SIDE);
+    for i in 0..n {
+        let u = &w.units[0];
+        w.soldiers[i].p = slot(u, w.specs[3], u.square_file(i));
+        w.soldiers[i].cooldown = 0.;
+    }
+    for face in 0..4 {
+        let j = PER_SIDE + face;
+        deploy(&mut w, j, 0, 1, 0.);
+        let dest = front(angle - face as f32 * std::f32::consts::FRAC_PI_2).mul(32.);
+        w.units[j].enemy_visible = true;
+        w.units[j].position = dest;
+        w.soldiers[j * PER_UNIT].p = dest;
+    }
+    w.grid.rebuild(&w.soldiers);
+    w
+}
+#[test]
+fn outward_volley_keeps_perimeter_braced() {
+    for n in [12, 25, 40, 80, 100] {
+        for angle in [0., 1.1, 3.8] {
+            let mut w = armed_square(n, angle);
+            let ammo = w.units[0].ammo;
+            assert_eq!(
+                (0..n).filter(|&i| w.units[0].perimeter(i)).count(),
+                4 * (n.div_ceil(8) + 1)
+            );
+            w.shoot();
+            assert_eq!(w.projectiles.len(), n);
+            assert_eq!(w.units[0].ammo, ammo - 1);
+            assert_eq!(w.contact_status(0) & 1, 1);
+            for face in 0..4 {
+                assert!(w
+                    .projectiles
+                    .iter()
+                    .any(|p| w.units[0].sector(p.velocity) == face));
+            }
+            for p in &w.projectiles {
+                assert!(p.p.dot(p.velocity) > 0.);
+            }
+        }
+    }
+}
+#[test]
+fn bayonet_contact_leaves_other_faces_free_to_reload_and_fire() {
+    let mut w = armed_square(40, 0.);
+    let close = Point { x: 0., z: -4. };
+    w.units[PER_SIDE].position = close;
+    w.soldiers[PER_SIDE * PER_UNIT].p = close;
+    w.grid.rebuild(&w.soldiers);
+    w.melee();
+    assert!(w.soldiers[..40].iter().any(|s| s.cooldown > 0.));
+    w.shoot();
+    assert_eq!(w.units[0].shots, 1);
+    assert!(w.projectiles.len() > 10);
+    assert!(w
+        .projectiles
+        .iter()
+        .all(|p| w.units[0].sector(p.velocity) != 0));
+    for _ in 0..600 {
+        w.ticks += 1;
+        w.shoot();
+        if w.units[0].shots >= 2 {
+            break;
+        }
+    }
+    assert_eq!(w.units[0].shots, 2);
+    assert_eq!(w.contact_status(0) & 1, 1);
+    assert!(!w.units[0].gun_fire.is_empty());
+    let ammo = w.units[0].ammo;
+    let reload = w.units[0].reload;
+    w.set_melee_mode(0, true);
+    assert!(w.units[0].gun_fire.is_empty());
+    assert_eq!(w.active_spec(0).weapon, Weapon::Spear);
+    assert_eq!(w.active_spec(0).range, 0.);
+    assert_eq!(w.units[0].reload, reload);
+    w.set_melee_mode(0, false);
+    assert!(w.units[0].square() && w.active_spec(0).range > 0.);
+    assert_eq!(w.units[0].ammo, ammo);
+    assert_eq!(w.units[0].reload, reload);
+    assert_eq!(w.contact_status(0) & 1, 1);
+}
+#[test]
+fn square_obeys_fire_orders_and_visibility() {
+    let mut w = armed_square(40, 0.);
+    w.units[PER_SIDE + 1].enemy_visible = false;
+    w.units[PER_SIDE + 2].routed = true;
+    w.units[PER_SIDE + 3].withdrawn = true;
+    w.shoot();
+    assert_eq!(w.projectiles.len(), 10);
+    w.fire_at_will(0, false);
+    w.units[0].reload = 0.;
+    w.shoot();
+    assert_eq!(w.units[0].shots, 1);
+    let mut w = armed_square(40, 0.);
+    w.units[0].fire = false;
+    w.shoot();
+    assert_eq!(w.projectiles.len(), 10);
+}

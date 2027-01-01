@@ -705,6 +705,72 @@ impl World {
         }
         true
     }
+    // Select at most one visible enemy per outward face. A direct order
+    // has priority. Only fire-at-will can add secondary targets.
+    fn square_targets(&self, id: usize, spec: Spec) -> [Option<usize>; 4] {
+        let u = &self.units[id];
+        let mut faces = [None; 4];
+        let mut best = [f32::INFINITY; 4];
+        let enemy = (1 - id / PER_SIDE) * PER_SIDE;
+        for j in enemy..enemy + PER_SIDE {
+            let v = &self.units[j];
+            let ordered = u.target == Some(j);
+            if (!ordered && !u.fire)
+                || v.alive == 0
+                || v.routed
+                || v.withdrawn
+                || !self.visible_to(j, id / PER_SIDE)
+            {
+                continue;
+            }
+            let delta = v.position.sub(u.position);
+            let d = delta.length();
+            let face = u.sector(delta);
+            if (!ordered && d >= best[face])
+                || d < spec.min_range
+                || !self.in_range(spec, u.position, v.position, d)
+            {
+                continue;
+            }
+            best[face] = if ordered { 0. } else { d };
+            faces[face] = Some(j);
+        }
+        faces
+    }
+
+    fn free_to_fire(&self, source: usize, target: Point, spec: Spec) -> bool {
+        let soldier = self.soldiers[source];
+        let u = &self.units[soldier.unit];
+        let p = soldier.p;
+        let delta = target.sub(p);
+        if soldier.cooldown > 0.
+            || delta.length() < spec.min_range
+            || u.sector(delta) != u.face(source)
+            || p.sub(u.position).dot(delta) <= 0.
+        {
+            return false;
+        }
+        let mut engaged = false;
+        // The outer rank must keep its points set as horses enter reach.
+        let reach = if u.perimeter(source) {
+            (u.contact(spec).reach + 1.15).max(3.)
+        } else {
+            3.
+        };
+        self.grid
+            .near_enemy(p, reach, soldier.unit / PER_SIDE, |j| {
+                let other = self.soldiers[j];
+                if other.active()
+                    && other.p.dist(p) < reach
+                    && (self.assault.lift(j) - self.assault.lift(source)).abs() < 1.2
+                    && !scenario::forts().is_some_and(|f| f.blocked(p, other.p))
+                {
+                    engaged = true;
+                }
+            });
+        !engaged
+    }
+
     pub(crate) fn shoot(&mut self) {
         let mut ports = std::collections::BTreeSet::new();
         for id in Self::ordered(FORMATIONS, self.grid.first ^ (self.ticks as usize & 1)) {
@@ -718,6 +784,7 @@ impl World {
                 u.reload = 0.;
             }
             let continuing = !u.gun_fire.is_empty();
+            let dual = u.square() && u.has_bayonet();
             let mut section = Vec::new();
             if continuing {
                 while let Some(&(tick, source, target)) = u.gun_fire.front() {
@@ -725,8 +792,10 @@ impl World {
                         break;
                     }
                     u.gun_fire.pop_front();
-                    if u.target == Some(target) && self.soldiers[source].active() {
-                        section.push(source);
+                    if (u.target == Some(target) || (dual && u.fire))
+                        && self.soldiers[source].active()
+                    {
+                        section.push((source, target));
                     }
                 }
                 if section.is_empty() {
@@ -745,21 +814,9 @@ impl World {
             {
                 continue;
             }
-            let Some(target) = u.target else { continue };
-            if self.units[target].alive == 0
-                || self.units[target].routed
-                || !self.visible_to(target, id / PER_SIDE)
-            {
-                continue;
-            }
+            let Some(primary) = u.target else { continue };
             let origin = u.position;
-            let dest = self.units[target].position;
-            let distance = origin.dist(dest);
-            if self.assault.boarding(id)
-                || !self.in_range(spec, origin, dest, distance)
-                || distance < spec.min_range
-                || !u.route.is_empty()
-            {
+            if self.assault.boarding(id) || !u.route.is_empty() {
                 continue;
             }
             let turn = (u.facing - u.angle + std::f32::consts::PI)
@@ -768,46 +825,81 @@ impl World {
             if turn.abs() > 0.3 {
                 continue;
             }
-            // Ranged troops cannot shoot while enemies are in contact.
-            let mut contact = false;
-            self.grid.near_enemy(origin, 12., id / PER_SIDE, |j| {
-                let s = self.soldiers[j];
-                if s.unit / PER_SIDE != id / PER_SIDE
-                    && s.active()
-                    && s.p.dist(origin) < 12.
-                    && (self.assault.lift(j) - self.assault.unit_level(id)).abs() < 1.2
-                    && !scenario::forts().is_some_and(|f| f.blocked(origin, s.p))
+            if !dual {
+                let dest = self.units[primary].position;
+                let distance = origin.dist(dest);
+                if self.units[primary].alive == 0
+                    || self.units[primary].routed
+                    || !self.visible_to(primary, id / PER_SIDE)
+                    || distance < spec.min_range
+                    || !self.in_range(spec, origin, dest, distance)
                 {
-                    contact = true;
+                    continue;
                 }
-            });
-            if contact {
-                continue;
+                // A line stops firing on contact. A bayonet square checks each file.
+                let mut contact = false;
+                self.grid.near_enemy(origin, 12., id / PER_SIDE, |j| {
+                    let s = self.soldiers[j];
+                    if s.unit / PER_SIDE != id / PER_SIDE
+                        && s.active()
+                        && s.p.dist(origin) < 12.
+                        && (self.assault.lift(j) - self.assault.unit_level(id)).abs() < 1.2
+                        && !scenario::forts().is_some_and(|f| f.blocked(origin, s.p))
+                    {
+                        contact = true;
+                    }
+                });
+                if contact {
+                    continue;
+                }
+                if !self.clear_shot(id, origin, dest, spec) {
+                    self.units[id].blocked_fire = true;
+                    self.units[id].state = 8;
+                    continue;
+                }
             }
-            if !self.clear_shot(id, origin, dest, spec) {
-                self.units[id].blocked_fire = true;
-                self.units[id].state = 8;
-                continue;
-            }
-            let targets: Vec<_> = (target * PER_UNIT..(target + 1) * PER_UNIT)
-                .filter(|&i| self.soldiers[i].active())
-                .collect();
             let cycle = spec.reload * self.weather_reload(spec.id) * (1. + u.fatigue * 0.004);
             let gun = spec.base_kind == 3 && spec.category != Category::Siege;
             let mut pending = VecDeque::new();
             if !continuing {
+                let faces = if dual {
+                    self.square_targets(id, spec)
+                } else {
+                    [Some(primary); 4]
+                };
+                if faces.iter().all(Option::is_none) {
+                    continue;
+                }
                 let mut shooters: Vec<_> = (id * PER_UNIT..(id + 1) * PER_UNIT)
                     .filter(|&i| self.soldiers[i].active())
+                    .filter_map(|i| {
+                        let target = faces[u.face(i)]?;
+                        let dest = self.units[target].position;
+                        if dual {
+                            if !self.free_to_fire(i, dest, spec) {
+                                return None;
+                            }
+                        } else if u.square()
+                            && self.soldiers[i]
+                                .p
+                                .sub(origin)
+                                .norm()
+                                .dot(dest.sub(origin).norm())
+                                <= 0.67
+                        {
+                            return None;
+                        }
+                        Some((i, target))
+                    })
                     .collect();
-                if u.square() {
-                    let toward = dest.sub(origin).norm();
-                    shooters.retain(|&i| self.soldiers[i].p.sub(origin).norm().dot(toward) > 0.67);
-                }
-                if targets.is_empty() || shooters.is_empty() {
+                if shooters.is_empty() {
                     continue;
                 }
                 let shots = if spec.category == Category::Siege {
                     shooters.len().div_ceil(6)
+                } else if dual {
+                    // Both ranks can fire. Each soldier has only one face.
+                    shooters.len()
                 } else if gun {
                     (u.columns * 2).min(shooters.len())
                 } else {
@@ -820,13 +912,13 @@ impl World {
                 // the first cycle, then repeat at the weapon's normal cadence.
                 if gun && u.shots > 0 && shots > 1 {
                     let groups = shots.min(10);
-                    for (k, source) in shooters.into_iter().enumerate() {
+                    for (k, (source, target)) in shooters.into_iter().enumerate() {
                         let group = k % groups;
                         let delay =
                             (0.4 * cycle / DT * group as f32 / (groups - 1) as f32).round() as u32;
                         let delay = delay.saturating_sub(u.ready_ticks);
                         if delay == 0 {
-                            section.push(source);
+                            section.push((source, target));
                         } else {
                             pending.push_back((self.ticks + delay, source, target));
                         }
@@ -836,16 +928,39 @@ impl World {
                     section = shooters;
                 }
             }
-            if targets.is_empty() {
-                continue;
-            }
             let mut fired = 0;
-            for source in section {
+            let mut first_target = None;
+            let mut targets: [Option<Vec<usize>>; 4] = Default::default();
+            for (source, target) in section {
                 if self.projectiles.len() >= PROJECTILE_CAP {
                     break;
                 }
+                let enemy = &self.units[target];
+                let dest = enemy.position;
+                let distance = origin.dist(dest);
+                let face = if dual { self.units[id].face(source) } else { 0 };
+                if dual
+                    && continuing
+                    && (enemy.routed
+                        || enemy.withdrawn
+                        || enemy.alive == 0
+                        || !self.visible_to(target, id / PER_SIDE)
+                        || !self.in_range(spec, origin, dest, distance)
+                        || self.units[id].sector(dest.sub(origin)) != face
+                        || !self.free_to_fire(source, dest, spec))
+                {
+                    continue;
+                }
+                let choices = targets[face].get_or_insert_with(|| {
+                    (target * PER_UNIT..(target + 1) * PER_UNIT)
+                        .filter(|&i| self.soldiers[i].active())
+                        .collect()
+                });
+                if choices.is_empty() {
+                    continue;
+                }
                 let start = self.soldiers[source].p;
-                let ti = targets[(self.random() * targets.len() as f32) as usize % targets.len()];
+                let ti = choices[(self.random() * choices.len() as f32) as usize % choices.len()];
                 let spread = if matches!(spec.weapon, Weapon::Bow | Weapon::Crossbow) {
                     0.6 + distance * 0.012
                 } else if spec.base_kind == 3 {
@@ -872,6 +987,9 @@ impl World {
                     z: (self.random() - 0.5) * spread * 2.,
                 });
                 if !self.clear_shot(id, start, target_point, spec) {
+                    continue;
+                }
+                if dual && start.sub(origin).dot(target_point.sub(start)) <= 0. {
                     continue;
                 }
                 let time = (start.dist(target_point) / spec.flight_speed).max(0.12);
@@ -906,10 +1024,11 @@ impl World {
                     blast: spec.blast,
                     shock: spec.shock,
                 });
+                first_target.get_or_insert(target);
                 self.soldiers[source].action = 0.55;
                 fired += 1;
             }
-            if fired > 0 {
+            if let Some(target) = first_target {
                 self.trigger_ambush(id, target, false);
                 self.reveal_unit(id);
                 if !continuing {

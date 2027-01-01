@@ -90,19 +90,21 @@ impl World {
             || u.withdrawn
             || u.alive == 0
             || u.melee_mode == enabled
-            || self.specs[u.kind].sidearm.is_none()
+            || (self.specs[u.kind].sidearm.is_none() && !u.has_bayonet())
         {
             return;
         }
         u.melee_mode = enabled;
+        // Switching roles cannot create a fresh load or resume a stale volley.
+        u.gun_fire.clear();
         u.runup = 0.;
         u.charge = 0.;
         u.blocked_fire = false;
-        if u.target.take().is_some() {
+        if !u.has_bayonet() && u.target.take().is_some() {
             u.route.clear();
             u.goal = u.position;
         }
-        if !enabled && u.density == 2 {
+        if !enabled && u.density == 2 && !u.has_bayonet() {
             self.set_density(id, 1);
         }
     }
@@ -136,6 +138,9 @@ impl World {
                 return;
             }
             u.running = false;
+        }
+        if u.square() {
+            u.gun_fire.clear();
         }
         u.density = density;
         u.square_until = 0;

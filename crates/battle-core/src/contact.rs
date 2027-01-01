@@ -74,6 +74,29 @@ impl Formation {
     pub(crate) fn square(&self) -> bool {
         self.kind % 11 == 3 && self.density == 2 && !self.routed && self.crossing.is_none()
     }
+    // A soldier keeps the assigned file even when a neighbour falls.
+    pub(crate) fn perimeter(&self, soldier: usize) -> bool {
+        self.square_file(soldier % PER_UNIT) < 4 * (self.initial_size.div_ceil(8) + 1)
+    }
+    pub(crate) fn face(&self, soldier: usize) -> usize {
+        self.square_file(soldier % PER_UNIT) % 4
+    }
+    pub(crate) fn sector(&self, offset: Point) -> usize {
+        let f = front(self.angle);
+        let forward = f.dot(offset);
+        let right = -f.z * offset.x + f.x * offset.z;
+        if forward.abs() >= right.abs() {
+            if forward >= 0. {
+                0
+            } else {
+                2
+            }
+        } else if right > 0. {
+            1
+        } else {
+            3
+        }
+    }
     pub(crate) fn has_bayonet(&self) -> bool {
         self.kit.as_ref().is_some_and(|k| k.bayonet)
     }

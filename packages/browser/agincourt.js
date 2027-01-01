@@ -502,9 +502,15 @@ if (preview) {
       ? "Draw sidearms before closing ranks."
       : "Close ranks can only walk.";
     $("density").value = String(formations[ids[0] * 40 + 17] ?? 1);
-    $("sidearm").hidden = !type?.sidearm;
+    const bayonetOnly = points && ids.length && ids.every((id) => meleeModes[id]);
+    $("sidearm").hidden = !type?.sidearm && !points;
     $("sidearm").disabled = locked;
-    $("sidearm").textContent = ranged
+    $("sidearm").title = points
+      ? "The outer rank braces on all four sides. Use bayonets only to stop shooting, or resume musket fire without leaving square."
+      : "";
+    $("sidearm").textContent = points
+      ? bayonetOnly ? "Resume fire" : "Bayonets only"
+      : ranged
       ? "Draw " + type.sidearm
       : "Use " + (type?.weapon ?? "bow");
     $("pace").options[1].disabled = closed;
@@ -579,6 +585,15 @@ if (preview) {
         (sum, id) => sum + (contactStatus[id] >>> 8),
         0,
       );
+      if (points) {
+        const guns = ids.filter((id) => !meleeModes[id]);
+        const loaded = guns.filter((id) => formations[id * 40 + 9] > 0 && !formations[id * 40 + 12]);
+        const reloading = guns.filter((id) => formations[id * 40 + 12] > 0);
+        $("info").textContent += bayonetOnly ? " · Bayonets only" :
+          (closed ? " · Four-sided defence" : " · Fixed bayonets") +
+          " · " + loaded.length + "/" + guns.length + " loaded" +
+          (reloading.length ? " · " + reloading.length + " reloading" : "");
+      }
       if (braced) $("info").textContent += " · " + braced + " braced";
       if (charging) $("info").textContent += " · " + charging + " charging";
       if (pressured)

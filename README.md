@@ -29,6 +29,8 @@ France must hold the objective alone for 10 consecutive seconds within 150 secon
 
 In a firearm scenario, select a group and choose **Square** under spacing. Use **Hold** and allow time for the ranks to form. Each formation needs at least 12 soldiers. The menu shows whether the group carries bayonets. Only the soldiers facing the target can fire from the square.
 
+The outer rank on each of the four faces braces with fixed bayonets. The second rank supports the front. Each face can fire outward. Soldiers in close combat skip the shot. Each formation shares a reload timer and an ammunition count. Use **Bayonets only** to stop shooting and **Resume fire** to use muskets again. Both orders keep the square intact.
+
 To deploy a prepared square, set `kind: 3`, `weaponId: "flintlock-musket"`, `sidearmId: "socket-bayonet"` and `square: true` on a scenario group. Omit `square` to start in line. The adaptive AI can order a square when it sees cavalry approach.
 
 A steady bayonet square can stop a charge from any direction. Movement, disorder, low morale or exhaustion remove this protection. A line with bayonets can still use them in melee.

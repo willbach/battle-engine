@@ -1660,7 +1660,7 @@ impl World {
                 s.p.x,
                 s.p.z,
                 if u.square() && u.initial_size >= 12 {
-                    u.angle - (u.square_file(i % PER_UNIT) % 4) as f32 * std::f32::consts::FRAC_PI_2
+                    u.angle - u.face(i) as f32 * std::f32::consts::FRAC_PI_2
                 } else {
                     u.angle
                 },

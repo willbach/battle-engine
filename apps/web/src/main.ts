@@ -7,7 +7,7 @@ import {
 import { publishInstances } from "./instance-upload";
 import { CloseView } from "./close-view";
 import { slots, defenses, defenseById, equipment, burden } from "./defenses";
-import { ratings, weapons, byKey } from "./weapons";
+import { ratings, weapons, byKey, validKit } from "./weapons";
 import {
   PER_SIDE,
   PER_UNIT,
@@ -593,11 +593,15 @@ for (const [index, name] of [
     });
   };
 }
+function bayonetEquipped(id: number) {
+  return byKey.get(weaponKeys[2 * id + 1])?.family === "Bayonet";
+}
 $("sidearm").onclick = () => {
   const ids = [...selected].filter(
     (id) =>
       current &&
-      UNIT_TYPES[current[UNIT_OFFSET + id * UNIT_STRIDE + 5]].sidearm,
+      (UNIT_TYPES[current[UNIT_OFFSET + id * UNIT_STRIDE + 5]].sidearm ||
+        bayonetEquipped(id)),
   );
   if (ids.length)
     send({ type: "melee", ids, enabled: !ids.every((id) => meleeModes[id]) });
@@ -671,10 +675,25 @@ $("auto-battle").onclick = () => {
 };
 const primaryChoice = $<HTMLSelectElement>("weapon-choice");
 const secondaryChoice = $<HTMLSelectElement>("sidearm-choice");
+function backupAvailable(
+  kind: number,
+  primary: HTMLSelectElement,
+  secondary: HTMLSelectElement,
+) {
+  const available =
+    !!UNIT_TYPES[kind].sidearm ||
+    validKit(kind, primary.value, "socket-bayonet");
+  if (!available || !primary.value) secondary.value = "";
+  return available;
+}
 function previewWeapon() {
   const w = weapons.get(primaryChoice.value);
   secondaryChoice.hidden =
-    !w || !UNIT_TYPES[Number($<HTMLSelectElement>("unit-type").value)].sidearm;
+    !backupAvailable(
+      Number($<HTMLSelectElement>("unit-type").value),
+      primaryChoice,
+      secondaryChoice,
+    ) || !w;
   const s = w?.stats;
   $("weapon-preview").textContent = s
     ? `Estimate · ${s.range ?? s.reach} yd · ${s.damage} damage · ${s.cycle}s · ${w!.evidence}`
@@ -777,7 +796,7 @@ function refreshArmory() {
     UNIT_TYPES[kind].name +
     " · " +
     (byKey.get(weaponKeys[2 * id])?.name ?? "Standard");
-  $("arm-backup").hidden = !UNIT_TYPES[kind].sidearm;
+  $("arm-backup").hidden = !backupAvailable(kind, armPrimary, armSecondary);
   armSecondary.disabled = !armPrimary.value;
   $<HTMLButtonElement>("arm-apply").disabled = current[META_OFFSET] !== 0;
 }
@@ -787,6 +806,12 @@ $("setup-toggle").addEventListener("click", () => {
 });
 armUnit.onchange = refreshArmory;
 armPrimary.onchange = () => {
+  if (current)
+    $("arm-backup").hidden = !backupAvailable(
+      current[UNIT_OFFSET + Number(armUnit.value) * UNIT_STRIDE + 5],
+      armPrimary,
+      armSecondary,
+    );
   armSecondary.disabled = !armPrimary.value;
 };
 $("arm-apply").onclick = () => {
@@ -1333,14 +1358,32 @@ function updateBattleUI() {
   };
   const ranged = archers.some((id) => !meleeModes[id]);
   const arm = $<HTMLButtonElement>("sidearm");
-  arm.hidden = !archers.length;
+  const points = [...selected].filter(bayonetEquipped);
+  arm.hidden = !archers.length && !points.length;
   arm.disabled = phase === 2;
-  arm.textContent = ranged ? "Draw sidearm" : "Use ranged weapon";
+  arm.textContent =
+    points.length && !archers.length
+      ? points.every((id) => meleeModes[id])
+        ? "Resume fire"
+        : "Bayonets only"
+      : ranged
+        ? "Draw sidearm"
+        : "Use ranged weapon";
   const density = $<HTMLSelectElement>("density");
+  const guns =
+    selected.size &&
+    [...selected].every(
+      (id) =>
+        UNIT_TYPES[current![UNIT_OFFSET + id * UNIT_STRIDE + 5]].base_kind ===
+        3,
+    );
+  density.options[2].textContent = guns ? "Square" : "Close";
   density.options[2].disabled = ranged;
-  density.title = ranged
-    ? "Draw sidearms before closing ranks."
-    : "Close ranks can only walk.";
+  density.title = guns
+    ? "With fixed bayonets the outer rank braces while free soldiers reload and fire."
+    : ranged
+      ? "Draw sidearms before closing ranks."
+      : "Close ranks can only walk.";
   for (const [mode, value] of [
     ["walk", 0],
     ["run", 1],
@@ -1370,7 +1413,7 @@ function updateBattleUI() {
         ...baseType,
         ...(meleeModes[first]
           ? {
-              weapon: baseType.sidearm!,
+              weapon: baseType.sidearm ?? "spear",
               shield_break:
                 baseType.sidearm === "axe" ? 0.15 : baseType.shield_break,
               range: 0,

@@ -201,3 +201,23 @@ test("Only compatible long guns can carry fixed bayonets", () => {
     arsenal.configure({ ...cmd, weaponId: "matchlock-gun" }, opts),
   );
 });
+
+test("Only equipped musketeers can switch to bayonets and keep square", async () => {
+  const w = (
+    await WebAssembly.instantiate(
+      read(new URL("../apps/web/public/battle.wasm", import.meta.url)),
+    )
+  ).instance.exports;
+  const gun = arsenal.lookup("flintlock-musket").key;
+  for (const backup of [0, arsenal.lookup("socket-bayonet").key]) {
+    assert.equal(w.configure_kit(0, 3, 40, gun, backup), 1);
+    w.set_density(0, 2);
+    for (const mode of [1, 0]) {
+      w.set_melee_mode(0, mode);
+      assert.equal(w.melee_mode(0), backup ? mode : 0);
+      const ptr = w.snapshot();
+      const frame = new Float32Array(w.memory.buffer, ptr, w.snapshot_len());
+      assert.equal(frame[2000 * 8 + 17], 2);
+    }
+  }
+});
