@@ -120,6 +120,17 @@ impl World {
                 u.alive > 0 && !u.routed && !u.withdrawn
             };
             let allies: Vec<_> = (base..base + PER_SIDE).filter(|&i| active(i)).collect();
+            // Keep one formation on the actual scoring area, even for aggressive styles.
+            let anchor = allies
+                .iter()
+                .copied()
+                .filter(|&i| scenario::inside_objective(self.units[i].position))
+                .min_by(|&a, &b| {
+                    self.units[a]
+                        .position
+                        .dist(objective)
+                        .total_cmp(&self.units[b].position.dist(objective))
+                });
             let enemy = (1 - side) * PER_SIDE;
             let seen: Vec<_> = (enemy..enemy + PER_SIDE)
                 .filter(|&i| active(i) && self.visible_to(i, side))
@@ -202,6 +213,13 @@ impl World {
                         rule,
                         Doctrine::Shock | Doctrine::Column | Doctrine::Wings | Doctrine::Deep
                     );
+                // Do not run uphill into an enemy that already holds the crest.
+                // Make them descend to contest a defended objective.
+                let holding_slope = side == 0
+                    && scenario::inside_objective(pos)
+                    && nearest.is_some()
+                    && scenario::height(target) > scenario::height(pos) + 1.5
+                    && !scenario::inside_objective(target);
                 let (kind, aim, priority) = if stressed
                     && d < 38.
                     && !guarding
@@ -210,16 +228,18 @@ impl World {
                     (RELIEVE, pos.sub(toward.mul(14.)), 100)
                 } else if stressed && !late {
                     continue;
+                } else if side == 0 && self.control[1] > 0. && !scenario::inside_objective(pos) {
+                    (SUPPORT, scenario::objective_entry(pos, objective), 85)
+                } else if holding_slope && !ranged && !danger {
+                    continue;
                 } else if danger && !ranged {
                     (SUPPORT, pos.add(toward.mul((d - 7.).min(12.))), 90)
                 } else if let Some((a, _)) =
                     threatened.filter(|_| nearest.is_some() && d > 20. && !guarding && !ranged)
                 {
                     (SUPPORT, a.add(target.sub(a).norm().mul(7.)), 80)
-                } else if side == 0 && self.control[1] > 0. && pos.dist(objective) > 18. {
-                    (SUPPORT, objective, 85)
-                } else if side == 1 && late && pos.dist(objective) > 20. && idle {
-                    (ADVANCE, objective, 72)
+                } else if side == 1 && late && !scenario::inside_objective(pos) && idle {
+                    (ADVANCE, scenario::objective_entry(pos, objective), 72)
                 } else if ranged
                     && (u.blocked_fire
                         || (matches!(rule, Doctrine::Screen | Doctrine::Loose) && d < 21.))
@@ -256,16 +276,23 @@ impl World {
                 } else if idle && !ranged && d >= 10. && d < policy.reach && (!guarding || d < 25.)
                 {
                     (ADVANCE, pos.add(toward.mul(d - 5.)), 45)
-                } else if idle && side == 1 && pos.dist(objective) > 24. && self.ticks > 180 {
-                    (ADVANCE, objective, 30)
+                } else if idle && side == 1 && !scenario::inside_objective(pos) && self.ticks > 180
+                {
+                    (ADVANCE, scenario::objective_entry(pos, objective), 30)
                 } else {
                     continue;
                 };
                 let aim = pos.add(aim.sub(pos).norm().mul(aim.dist(pos).min(32.)));
                 let mut best = None;
                 for offset in [0., 8., -8.] {
-                    let p = aim.add(right.mul(offset));
-                    if p.x.abs() > 140.
+                    let mut p = aim.add(right.mul(offset));
+                    // A screen covering the objective can slide along the line
+                    // instead of backing out of the capture zone.
+                    if kind == RELOCATE && anchor == Some(id) && !scenario::inside_objective(p) {
+                        p = pos.add(right.mul(-sign * 12. + offset));
+                    }
+                    if (anchor == Some(id) && kind != RELIEVE && !scenario::inside_objective(p))
+                        || p.x.abs() > 140.
                         || p.z.abs() > 140.
                         || p.dist(pos) < 5.
                         || (u.reaction.count > 0
@@ -316,7 +343,12 @@ impl World {
                 }
             }
             // Rotate equal-priority orders; budget pathfinding separately per side.
-            moves.sort_by_key(|m| (-m.priority, (m.id + self.ticks as usize / 45) % PER_SIDE));
+            // Rotate the eligible list, never the unused capacity slots.
+            if !moves.is_empty() {
+                let turn = (self.ticks as usize / 180) % moves.len();
+                moves.rotate_left(turn);
+                moves.sort_by_key(|m| -m.priority);
+            }
             let mut chosen: Vec<Point> = Vec::new();
             for m in moves {
                 if chosen.iter().any(|p| p.dist(m.destination) < 9.) {

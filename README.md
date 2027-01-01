@@ -65,6 +65,16 @@ An AI commander checks visible threats, losses, fatigue and the objective every 
 
 In the scenario WASM module, `reaction_count(id)` counts adaptive orders since reset. `reaction_kind(id)` returns the last order. The codes are 0 for none, 1 for falling back, 2 for support, 3 for flanking, 4 for advancing and 5 for moving to a new firing position.
 
+### Run a small scenario benchmark
+
+For short scenarios, you can compile the same controller with fewer formation slots. The module reports its capacity through `formations_per_side()`. The loader rejects armies that exceed it. Keep this test module separate from the browser assets.
+
+```sh
+RUSTFLAGS="-Ctarget-feature=+simd128" BATTLE_FORMATIONS_PER_SIDE=10 cargo build --release --target wasm32-unknown-unknown -p battle-wasm --features battle-core/scenario-benchmark
+```
+
+This build supports ten formations per army. Use the same seeds, orders, terrain and rosters when you compare runs. Formation IDs on the second side start at the reported capacity. The standard scenario build starts the second side at 160.
+
 ## Development
 
 | Command | Purpose |

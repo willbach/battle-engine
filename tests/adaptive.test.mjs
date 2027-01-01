@@ -58,3 +58,22 @@ test("Manual control overrides the doctrine of the AI", () => {
   assert.equal(w.reaction_count(0), 0);
   assert.equal(w.reaction_count(160), 1);
 });
+
+test("Scenario loading rejects cumulative formation overflow on either side", () => {
+  for (const side of [0, 1]) {
+    const w = new WebAssembly.Instance(wasm).exports;
+    const capacity = w.formations_per_side();
+    assert.equal(capacity, 160);
+    const data = validate(structuredClone(battle));
+    const group = data.groups.find((g) => g.side === side);
+    data.groups = [
+      { ...group, count: capacity },
+      { ...group, count: 1 },
+      { ...group, side: 1 - side, count: 1 },
+    ];
+    const bytes = new TextEncoder().encode(JSON.stringify(data));
+    const ptr = w.scenario_buffer(bytes.length);
+    new Uint8Array(w.memory.buffer, ptr, bytes.length).set(bytes);
+    assert.equal(w.load_scenario(), 0);
+  }
+});

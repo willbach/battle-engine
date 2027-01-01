@@ -1,6 +1,6 @@
 use crate::*;
 use std::sync::OnceLock;
-pub const ACTIVE: bool = PER_SIDE == 160;
+pub const ACTIVE: bool = PER_SIDE == 160 || cfg!(feature = "scenario-benchmark");
 
 #[derive(Deserialize)]
 struct Advance {
@@ -109,6 +109,14 @@ pub fn load(bytes: &[u8]) -> bool {
         return false;
     }
     if !ACTIVE
+        || (0..2).any(|side| {
+            data.groups
+                .iter()
+                .filter(|g| g.side == side)
+                .map(|g| g.count)
+                .sum::<usize>()
+                > PER_SIDE
+        })
         || data.heights.len() != 6561
         || data.season_cover.as_ref().is_some_and(|rows| {
             rows.len() != 321
@@ -130,7 +138,7 @@ pub fn load(bytes: &[u8]) -> bool {
                         || a.line_z.is_some_and(|z| !(-160.0..=160.).contains(&z))
                 })
                 || g.kind >= 33
-                || g.count > 160
+                || g.count > PER_SIDE
                 || g.size > 100
                 || g.columns == 0
                 || g.columns > 20
@@ -330,6 +338,24 @@ pub fn surface(p: Point) -> u8 {
     let coord = |x: f32| (x.round() + 160.).clamp(0., 320.) as usize;
     field().ground[coord(p.z)].as_bytes()[coord(p.x)]
 }
+fn objective_distance_sq(p: Point) -> f32 {
+    let o = &field().objective;
+    let dx = 125. - p.z / 1.1 - o.x;
+    let dy = 70. + p.x / 2.5 - o.y;
+    dx * dx + dy * dy
+}
+pub(crate) fn inside_objective(p: Point) -> bool {
+    let radius = field().objective.radius;
+    objective_distance_sq(p) <= radius * radius
+}
+
+// Keep each formation on its own radial approach. A common destination
+// would cause the order budget to reject reinforcements as duplicates.
+pub(crate) fn objective_entry(p: Point, center: Point) -> Point {
+    let distance = objective_distance_sq(p).sqrt().max(0.01);
+    let scale = (0.65 * field().objective.radius / distance).clamp(0., 1.);
+    center.add(p.sub(center).mul(scale))
+}
 impl World {
     pub(crate) fn advance_attackers(&mut self) {
         if !self.ai {
@@ -373,10 +399,7 @@ impl World {
         let o = &field().objective;
         let mut inside = [false; 2];
         for (id, u) in self.units.iter().enumerate() {
-            let dx = 125. - u.position.z / 1.1 - o.x;
-            let dy = 70. + u.position.x / 2.5 - o.y;
-            if u.alive > 0 && !u.routed && !u.withdrawn && dx * dx + dy * dy <= o.radius * o.radius
-            {
+            if u.alive > 0 && !u.routed && !u.withdrawn && inside_objective(u.position) {
                 inside[id / PER_SIDE] = true
             }
         }

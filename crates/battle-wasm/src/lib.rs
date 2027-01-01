@@ -330,3 +330,8 @@ pub extern "C" fn reaction_count(id: usize) -> u32 {
 pub extern "C" fn reaction_kind(id: usize) -> usize {
     WORLD.with(|w| w.borrow().reaction_kind(id))
 }
+
+#[no_mangle]
+pub extern "C" fn formations_per_side() -> usize {
+    battle_core::PER_SIDE
+}
