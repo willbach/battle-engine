@@ -138,6 +138,13 @@ impl World {
             u.running = false;
         }
         u.density = density;
+        u.square_until = 0;
+        u.square_files = None;
+        if u.square() {
+            let start = id * PER_UNIT;
+            u.square_files =
+                Some(u.assign_square(self.specs[u.kind], &self.soldiers[start..start + PER_UNIT]));
+        }
         u.cohesion = 0.;
         u.runup = 0.;
         u.charge = 0.;
@@ -172,7 +179,7 @@ impl World {
                     u,
                     spec,
                     if u.square() {
-                        i % PER_UNIT
+                        u.square_file(i % PER_UNIT)
                     } else {
                         ranks[s.unit]
                     },

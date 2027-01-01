@@ -167,6 +167,7 @@ pub struct Spec {
 pub struct Formation {
     reaction: adaptive::Reaction,
     square_until: u32,
+    square_files: Option<Box<[u8; PER_UNIT]>>,
     pub position: Point,
     pub goal: Point,
     pub angle: f32,
@@ -410,6 +411,7 @@ impl World {
                 Formation {
                     reaction: Default::default(),
                     square_until: 0,
+                    square_files: None,
                     position: p,
                     goal: p,
                     angle: a,
@@ -613,6 +615,8 @@ impl World {
         u.control.shield_size = default_shield(spec);
         u.alive = count;
         u.initial_size = count;
+        u.square_files = None;
+        u.square_until = 0;
         u.morale = spec.morale;
         u.ammo = spec.ammo;
         u.gun_fire.clear();
@@ -1142,7 +1146,11 @@ impl World {
                             c.advance += speed * DT;
                         }
                     }
-                    let alignment = front(u.angle).dot(dir);
+                    let alignment = if u.square() {
+                        1.
+                    } else {
+                        front(u.angle).dot(dir)
+                    };
                     // Turn before advancing. Loose ranks can turn faster than close ranks.
                     let wheel = if self.phase == 1 {
                         ((alignment + 0.2) / 1.2).clamp(0.12, 1.)
@@ -1213,6 +1221,9 @@ impl World {
                 } else {
                     facing_to(Point::default(), c.axis)
                 }
+            } else if u.square() {
+                // All four faces are armed. Keep their orientation during a short shift.
+                u.facing
             } else if !u.routed && self.phase == 1 {
                 bypass
                     .as_ref()
@@ -1285,7 +1296,7 @@ impl World {
                 u,
                 spec,
                 if u.square() {
-                    i % PER_UNIT
+                    u.square_file(i % PER_UNIT)
                 } else {
                     ranks[s.unit]
                 },
@@ -1648,7 +1659,7 @@ impl World {
                 s.p.x,
                 s.p.z,
                 if u.square() && u.initial_size >= 12 {
-                    u.angle - (i % 4) as f32 * std::f32::consts::FRAC_PI_2
+                    u.angle - (u.square_file(i % PER_UNIT) % 4) as f32 * std::f32::consts::FRAC_PI_2
                 } else {
                     u.angle
                 },

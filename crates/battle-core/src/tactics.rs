@@ -275,7 +275,7 @@ impl World {
         }
         if scenario::ACTIVE {
             self.advance_attackers();
-            if self.ticks % 45 == 0 {
+            if self.ticks == 1 || self.ticks % 45 == 0 {
                 self.adapt_scenario();
             }
         }

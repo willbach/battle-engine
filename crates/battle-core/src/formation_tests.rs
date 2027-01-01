@@ -1080,3 +1080,30 @@ fn square_needs_set_bayonets() {
     u.kit = None;
     assert!(!contact::braced(u, s));
 }
+
+#[test]
+fn square_assignments_shorten_paths_and_survive_losses() {
+    let mut w = field();
+    for n in [12, 24, 40, 80, 100] {
+        deploy(&mut w, 0, 3, n, 38.);
+        w.set_density(0, 2);
+        let u = &w.units[0];
+        let files: Vec<_> = (0..n).map(|i| u.square_file(i)).collect();
+        let mut sorted = files.clone();
+        sorted.sort_unstable();
+        assert_eq!(sorted, (0..n).collect::<Vec<_>>());
+        let cost = |i: usize, file: usize| {
+            let d = w.soldiers[i].p.sub(slot(u, w.specs[3], file));
+            d.dot(d)
+        };
+        let before: f32 = (0..n).map(|i| cost(i, i)).sum();
+        let after: f32 = (0..n).map(|i| cost(i, files[i])).sum();
+        assert!(after < before);
+        w.soldiers[0].hp = 0.;
+        w.units[0].alive -= 1;
+        w.update_cohesion();
+        for i in 1..n {
+            assert_eq!(w.units[0].square_file(i), files[i]);
+        }
+    }
+}

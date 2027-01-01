@@ -75,6 +75,7 @@ const SUPPORT: usize = 2;
 const FLANK: usize = 3;
 const ADVANCE: usize = 4;
 const RELOCATE: usize = 5;
+const SQUARE_MOVE: i32 = 95;
 
 struct Move {
     id: usize,
@@ -98,7 +99,7 @@ impl World {
             && !u.route.is_empty()
             && !u.control.manual
             && u.control.mode == 0
-            && !u.hold
+            && (!u.hold || u.square())
             && if id < PER_SIDE {
                 self.player_ai
             } else {
@@ -150,11 +151,13 @@ impl World {
                     || !u.waypoints.is_empty()
                     || !u.gun_fire.is_empty()
                     || self.assault.locked(id)
-                    || u.reaction.retry > self.ticks
                     || scenario::awaiting_advance(id, self.ticks.saturating_sub(1))
                     || scenario::ford(u.position)
                     || scenario::surface(u.position) == b'b'
                 {
+                    continue;
+                }
+                if self.ticks == 1 && !u.has_bayonet() {
                     continue;
                 }
                 let spec = self.active_spec(id);
@@ -167,15 +170,64 @@ impl World {
                 // A manual square persists. AI squares disperse after the
                 // mounted threat has been out of sight for six seconds.
                 if u.has_bayonet() {
+                    let advancing = side == 1 && !scenario::inside_objective(pos);
                     let threat = u.alive >= 12
                         && seen.iter().any(|&j| {
                             let v = &self.units[j];
                             let d = pos.dist(v.position);
-                            self.specs[v.kind].category == Category::Cavalry
-                                && d <= self.sight()
-                                && (d < 42.
-                                    || (d <= 100. && !v.route.is_empty() && v.goal.dist(pos) < d))
+                            if self.specs[v.kind].category != Category::Cavalry
+                                || d > self.sight()
+                                || d > 100.
+                            {
+                                return false;
+                            }
+                            // A defending horse on the ridge must not pin the entire
+                            // assault. Only stop for close riders or an intercept.
+                            if advancing {
+                                return d < 23.
+                                    || v.route.front().is_some_and(|p| {
+                                        let delta = pos.sub(v.position);
+                                        let axis = p.sub(v.position).norm();
+                                        let along = axis.dot(delta);
+                                        along > 0. && delta.sub(axis.mul(along)).length() < 14.
+                                    });
+                            }
+                            d < 42. || (!v.route.is_empty() && v.goal.dist(pos) < d)
                         });
+                    // A square outside the capture area cannot contest it. Close
+                    // a short, clear gap first unless a rider can intercept us.
+                    if threat
+                        && !u.square()
+                        && !scenario::inside_objective(pos)
+                        && u.morale >= 38.
+                        && u.fatigue < 60.
+                    {
+                        let entry = scenario::defensive_entry(pos, objective);
+                        let gap = pos.dist(entry);
+                        if gap <= 10.
+                            && entry.x.abs() <= 140.
+                            && entry.z.abs() <= 140.
+                            && !seen.iter().any(|&j| {
+                                let v = &self.units[j];
+                                let mounted = self.specs[v.kind].category == Category::Cavalry;
+                                v.position.dist(pos) < if mounted { 18. } else { 10. }
+                                    || v.position.dist(entry) < if mounted { 13. } else { 6. }
+                            })
+                            && navigation::clear_segment_on(self.map, pos, entry, spec)
+                        {
+                            if !self.reacting(id) {
+                                moves.push(Move {
+                                    id,
+                                    kind: ADVANCE,
+                                    destination: entry,
+                                    run: false,
+                                    facing: u.angle,
+                                    priority: SQUARE_MOVE,
+                                });
+                            }
+                            continue;
+                        }
+                    }
                     if threat
                         && u.morale >= 38.
                         && u.fatigue < 85.
@@ -190,6 +242,9 @@ impl World {
                         }
                         continue;
                     }
+                }
+                if self.ticks == 1 || u.reaction.retry > self.ticks {
+                    continue;
                 }
                 let nearest = seen
                     .iter()
@@ -398,14 +453,21 @@ impl World {
                 self.units[id].square_until = self.ticks + 180;
             } else {
                 self.set_density(id, 1);
+                self.units[id].hold = false;
                 self.units[id].square_until = 0;
             }
         }
         for m in pending {
+            let marching_square = m.priority == SQUARE_MOVE;
+            if marching_square {
+                self.hold(m.id);
+                self.set_density(m.id, 2);
+                self.units[m.id].square_until = self.ticks + 180;
+            }
             self.set_running(m.id, m.run);
             let u = &mut self.units[m.id];
             // The entire short segment was checked for slope, barriers and terrain.
-            u.hold = false;
+            u.hold = marching_square;
             u.repositioning = false;
             u.control.progress = f32::INFINITY;
             u.control.retries = 0;
@@ -417,7 +479,7 @@ impl World {
             u.facing = m.facing;
             u.runup = 0.;
             u.reaction = Reaction {
-                until: self.ticks + 75,
+                until: self.ticks + if marching_square { 180 } else { 75 },
                 retry: self.ticks + 180,
                 last: m.destination,
                 origin: u.position,

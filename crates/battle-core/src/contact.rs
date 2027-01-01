@@ -95,3 +95,35 @@ pub(crate) fn square_slot(i: usize, count: usize) -> Point {
         _ => Point { x: -half, z: -t },
     }
 }
+
+impl Formation {
+    pub(crate) fn square_file(&self, i: usize) -> usize {
+        self.square_files
+            .as_ref()
+            .map_or(i, |files| files[i] as usize)
+    }
+
+    // On the order only, exchange destinations to reduce crossing paths.
+    // Keep the assignment stable after casualties. Never swap soldier IDs.
+    pub(crate) fn assign_square(&self, spec: Spec, men: &[Soldier]) -> Box<[u8; PER_UNIT]> {
+        let n = self.initial_size.min(PER_UNIT);
+        let mut files = Box::new(std::array::from_fn(|i| i as u8));
+        let slots: Vec<_> = (0..n).map(|i| slot(self, spec, i)).collect();
+        for _ in 0..3 {
+            let mut changed = false;
+            for i in 0..n {
+                for j in i + 1..n {
+                    let delta = slots[files[i] as usize].sub(slots[files[j] as usize]);
+                    if delta.dot(men[i].p.sub(men[j].p)) < -0.001 {
+                        files.swap(i, j);
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        files
+    }
+}

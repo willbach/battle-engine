@@ -371,6 +371,31 @@ pub(crate) fn objective_entry(p: Point, center: Point) -> Point {
     let scale = (0.65 * field().objective.radius / distance).clamp(0., 1.);
     center.add(p.sub(center).mul(scale))
 }
+// Project onto a slightly inset capture ellipse. A radial approach
+// would pull both flanks toward the center and waste time under charge.
+pub(crate) fn defensive_entry(p: Point, center: Point) -> Point {
+    let radius = field().objective.radius * 0.94;
+    let a = (2.5 * radius).powi(2);
+    let b = (1.1 * radius).powi(2);
+    let delta = p.sub(center);
+    let project = |t: f32| {
+        center.add(Point {
+            x: delta.x * a / (a + t),
+            z: delta.z * b / (b + t),
+        })
+    };
+    let mut lo = 0.;
+    let mut hi = a.max(b) + p.dist(center) * a.max(b).sqrt();
+    for _ in 0..12 {
+        let mid = (lo + hi) * 0.5;
+        if objective_distance_sq(project(mid)) > radius * radius {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    project(hi)
+}
 impl World {
     pub(crate) fn advance_attackers(&mut self) {
         if !self.ai {
