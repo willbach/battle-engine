@@ -56,6 +56,11 @@ fn roster_spacing_pace_and_readiness() {
             deploy(&mut w, 0, k, n, 38.);
             let mut prev = f32::INFINITY;
             for density in 0..=2 {
+                if k % 11 == 3 && density == 2 && n < 12 {
+                    w.set_density(0, 2);
+                    assert_eq!(w.units[0].density, 1);
+                    continue;
+                }
                 if s.sidearm.is_some() && density == 2 {
                     w.set_density(0, 2);
                     assert_eq!(w.units[0].density, 1);
@@ -70,7 +75,13 @@ fn roster_spacing_pace_and_readiness() {
                 prev = gap;
                 if n > 1 {
                     assert!(
-                        (slot(&w.units[0], s, 0).dist(slot(&w.units[0], s, 1)) - gap).abs() < 0.001
+                        (slot(&w.units[0], s, 0).dist(slot(
+                            &w.units[0],
+                            s,
+                            if w.units[0].square() { 4 } else { 1 }
+                        )) - gap)
+                            .abs()
+                            < 0.001
                     );
                 }
                 for run in [false, true] {
@@ -124,7 +135,7 @@ fn every_ordered_pair_obeys_rank_access() {
                         );
                         assert_eq!(
                             h.dist(goal) < 0.001,
-                            target != 2,
+                            target != 2 || (b % 11 == 3 && m < 12),
                             "mover {a}/{moving} ally {b}/{target} n {n} m {m}"
                         );
                     }
@@ -1019,4 +1030,53 @@ mod traffic {
         assert_eq!(walls, [[2, 3], [4, 5]]);
         assert!(arrived(&w, 0, goal));
     }
+}
+
+#[test]
+fn hollow_square_positions_are_unique() {
+    for n in 12..=100 {
+        let mut slots = std::collections::HashSet::new();
+        for i in 0..n {
+            let p = contact::square_slot(i, n);
+            assert!(p.length() > 0.);
+            assert!(slots.insert(((2. * p.x) as i32, (2. * p.z) as i32)));
+        }
+    }
+}
+#[test]
+fn square_needs_set_bayonets() {
+    let mut w = field();
+    deploy(&mut w, 0, 3, 40, 38.);
+    let key = arsenal::weapon_id("flintlock-musket", 3, false).unwrap();
+    let bayonet = arsenal::weapon_id("socket-bayonet", 3, true).unwrap();
+    let s = w.specs[3];
+    w.units[0].kit = arsenal::resolve(&w.specs, 3, [key, bayonet]);
+    assert!(!contact::braced(&w.units[0], s));
+    w.set_density(0, 2);
+    let u = &mut w.units[0];
+    assert!(!contact::braced(u, s));
+    u.cohesion = 1.;
+    u.morale = 65.;
+    u.disruption = 0.;
+    assert!(contact::braced(u, s));
+    u.fatigue = 85.;
+    assert!(!contact::braced(u, s));
+    u.fatigue = 0.;
+    u.morale = 37.;
+    assert!(!contact::braced(u, s));
+    u.morale = 65.;
+    u.disruption = 0.3;
+    assert!(!contact::braced(u, s));
+    u.disruption = 0.;
+    u.routed = true;
+    assert!(!contact::braced(u, s));
+    u.routed = false;
+    u.route.push_back(Point::default());
+    assert!(!contact::braced(u, s));
+    u.route.clear();
+    u.alive = 11;
+    assert!(!contact::braced(u, s));
+    u.alive = 40;
+    u.kit = None;
+    assert!(!contact::braced(u, s));
 }

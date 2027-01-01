@@ -24,6 +24,14 @@ export const weapons = new Map(ratings.map((w) => [w.id, w]));
 export const byKey = new Map(ratings.map((w) => [w.key, w]));
 export function validKit(kind: number, weapon?: string, secondary?: string) {
   if (weapon === undefined) return secondary === undefined;
+  if (
+    secondary &&
+    weapons.get(secondary)?.family === "Bayonet" &&
+    !["Musket", "Rifle", "Breechloader", "Repeater"].includes(
+      weapons.get(weapon)?.family ?? "",
+    )
+  )
+    return false;
   return (
     !!weapons.get(weapon)?.primary.includes(kind) &&
     (secondary === undefined ||

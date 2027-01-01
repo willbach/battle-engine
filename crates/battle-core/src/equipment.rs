@@ -123,6 +123,14 @@ impl World {
         if u.routed || u.withdrawn || u.alive == 0 || u.density == density {
             return;
         }
+        if u.kind % 11 == 3 && density == 2 {
+            if u.alive < 12 || u.crossing.is_some() {
+                return;
+            }
+            u.facing = u.angle;
+            u.gun_fire.clear();
+            u.hold = true;
+        }
         if density == 2 {
             if self.specs[u.kind].sidearm.is_some() && !u.melee_mode {
                 return;
@@ -151,7 +159,7 @@ impl World {
         let mut ranks = [0; FORMATIONS];
         let mut settled = [0.; FORMATIONS];
         let rotations: [_; FORMATIONS] = std::array::from_fn(|i| self.units[i].angle.sin_cos());
-        for s in &self.soldiers {
+        for (i, s) in self.soldiers.iter().enumerate() {
             if !s.active() {
                 continue;
             }
@@ -163,7 +171,11 @@ impl World {
                 s.p.dist(slot_with_rotation(
                     u,
                     spec,
-                    ranks[s.unit],
+                    if u.square() {
+                        i % PER_UNIT
+                    } else {
+                        ranks[s.unit]
+                    },
                     rotations[s.unit],
                 ))
             };

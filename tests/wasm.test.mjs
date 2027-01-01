@@ -379,10 +379,11 @@ test("formation strength, melee weapons, ranks and pace survive the browser boun
         w.set_density(0, 2);
       }
       w.set_running(0, 1);
-      assert.equal(state(w)[U + 17], 2);
-      assert.equal(state(w)[U + 16], 0);
+      const smallGunGroup = t.base_kind === 3 && count < 12;
+      assert.equal(state(w)[U + 17], smallGunGroup ? 1 : 2);
+      assert.equal(state(w)[U + 16], smallGunGroup ? 1 : 0);
       w.set_melee_mode(0, 0);
-      assert.equal(state(w)[U + 17], t.sidearm ? 1 : 2);
+      assert.equal(state(w)[U + 17], t.sidearm || smallGunGroup ? 1 : 2);
       w.set_density(0, 0);
       w.set_running(0, 1);
       assert.equal(state(w)[U + 16], 1);

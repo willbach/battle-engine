@@ -306,7 +306,7 @@ impl World {
             let angle = facing_to(position, target);
             let u = &mut self.units[id];
             // Hold preserves the ordered front. Shooters still track their targets.
-            if !u.hold || spec.range > 0. {
+            if !u.square() && (!u.hold || spec.range > 0.) {
                 u.facing = angle;
             }
             if u.running
@@ -349,7 +349,10 @@ impl World {
             let mut nearest = None;
             let unit = &self.units[attacker.unit];
             let attack_spec = unit.contact(self.specs[unit.kind]);
-            let mut best = attack_spec.reach;
+            // Mounted positions are at the rider. The horse reaches a set
+            // bayonet before its rider reaches the infantry.
+            let points = unit.square() && contact::braced(unit, attack_spec);
+            let mut best = attack_spec.reach + if points { 1.15 } else { 0. };
             let mut cover = (false, 1.);
             let mut fallback_cover = cover;
             let forts = scenario::forts();
@@ -357,11 +360,8 @@ impl World {
             // beside the file is inside the minimum reach.
             let mut fallback = None;
             let mut inside = attack_spec.min_reach;
-            self.grid.near_enemy(
-                attacker.p,
-                attack_spec.reach,
-                attacker.unit / PER_SIDE,
-                |j| {
+            self.grid
+                .near_enemy(attacker.p, best, attacker.unit / PER_SIDE, |j| {
                     let b = self.soldiers[j];
                     if b.active() && b.unit / PER_SIDE != attacker.unit / PER_SIDE {
                         if self.assault.active()
@@ -371,6 +371,12 @@ impl World {
                             return;
                         }
                         let d = attacker.p.dist(b.p);
+                        if points
+                            && d >= attack_spec.reach
+                            && self.specs[self.units[b.unit].kind].category != Category::Cavalry
+                        {
+                            return;
+                        }
                         let barrier = if self.assault.lift(i) > 0. && self.assault.lift(j) > 0. {
                             (true, 1.)
                         } else if let Some(f) = forts {
@@ -396,8 +402,7 @@ impl World {
                             nearest = Some(j)
                         }
                     }
-                },
-            );
+                });
             if nearest.is_none() {
                 nearest = fallback;
                 cover = fallback_cover;
@@ -440,15 +445,22 @@ impl World {
                 continue;
             }
             let direction = attacker.p.sub(defender.p).norm();
-            let facing = front(b.angle).dot(direction);
+            let facing = if b.square() && contact::braced(b, sb) {
+                1.
+            } else {
+                front(b.angle).dot(direction)
+            };
             let rear = facing < -0.3;
             let flank = facing < 0.45;
+            let b_square = b.square();
             let braced = contact::braced(b, sb) && facing > 0.55;
             let guard = defender.guard(b);
             let set_point = contact::braced(a, sa)
                 && best >= sa.min_reach
-                && front(a.angle).dot(direction.mul(-1.)) > 0.65;
-            let counter = set_point && sb.category == Category::Cavalry && b.charge > 0.;
+                && (a.square() || front(a.angle).dot(direction.mul(-1.)) > 0.65);
+            let square_stop = set_point && a.square() && sb.category == Category::Cavalry;
+            let counter =
+                square_stop || (set_point && sb.category == Category::Cavalry && b.charge > 0.);
             let sidearm = sa.weapon == Weapon::Pike && best < sa.min_reach;
             // In a clinch, fighters can aim at joints and openings. They
             // cannot use this technique at the full reach of a polearm.
@@ -516,7 +528,8 @@ impl World {
             } else {
                 self.shield_block(j, direction, sa.shield_break)
             } * guard;
-            let check = set_point && sa.weapon == Weapon::Pike && best > sb.reach.min(2.1);
+            let check =
+                square_stop || (set_point && sa.weapon == Weapon::Pike && best > sb.reach.min(2.1));
             let impact = if check {
                 0.72
             } else if charge > 0. && !braced {
@@ -576,9 +589,14 @@ impl World {
                 }
                 self.damage[j] += damage;
                 self.damage_source[j] = Some(attacker.unit);
-                if charge > 0. {
-                    self.units[defender.unit].shock =
-                        (self.units[defender.unit].shock + 1.5).min(55.);
+                // Riders checked by a wall of points take the shock of the
+                // repulse. A stopped charge cannot also shock the square.
+                if square_stop
+                    || (charge > 0. && !(sa.category == Category::Cavalry && braced && b_square))
+                {
+                    self.units[defender.unit].shock = (self.units[defender.unit].shock
+                        + if square_stop { 0.6 } else { 1.5 })
+                    .min(55.);
                 }
             }
         }
@@ -772,6 +790,10 @@ impl World {
                 let mut shooters: Vec<_> = (id * PER_UNIT..(id + 1) * PER_UNIT)
                     .filter(|&i| self.soldiers[i].active())
                     .collect();
+                if u.square() {
+                    let toward = dest.sub(origin).norm();
+                    shooters.retain(|&i| self.soldiers[i].p.sub(origin).norm().dot(toward) > 0.67);
+                }
                 if targets.is_empty() || shooters.is_empty() {
                     continue;
                 }
@@ -1171,6 +1193,11 @@ impl World {
                 nearby_rout += 6.;
             }
             if j / PER_SIDE != id / PER_SIDE && !u.routed && u.enemy_visible && distance < 28. {
+                if self.units[id].square()
+                    && contact::braced(&self.units[id], self.specs[self.units[id].kind])
+                {
+                    continue;
+                }
                 let dot = front(self.units[id].angle).dot(u.position.sub(p).norm());
                 flank = flank.max(if dot < -0.3 {
                     22.

@@ -108,6 +108,7 @@ impl World {
     pub(crate) fn adapt_scenario(&mut self) {
         let (rules, objective, limit) = scenario::adaptive_rules();
         let mut pending = Vec::new();
+        let mut squares = Vec::new();
         for (side, rule) in rules.into_iter().enumerate() {
             let Some(rule) = rule else { continue };
             if !(if side == 0 { self.player_ai } else { self.ai }) {
@@ -163,6 +164,33 @@ impl World {
                 let pos = u.position;
                 let mounted = spec.category == Category::Cavalry;
                 let ranged = spec.range > 0. && u.ammo > 0;
+                // A manual square persists. AI squares disperse after the
+                // mounted threat has been out of sight for six seconds.
+                if u.has_bayonet() {
+                    let threat = u.alive >= 12
+                        && seen.iter().any(|&j| {
+                            let v = &self.units[j];
+                            let d = pos.dist(v.position);
+                            self.specs[v.kind].category == Category::Cavalry
+                                && d <= self.sight()
+                                && (d < 42.
+                                    || (d <= 100. && !v.route.is_empty() && v.goal.dist(pos) < d))
+                        });
+                    if threat
+                        && u.morale >= 38.
+                        && u.fatigue < 85.
+                        && (!u.square() || u.square_until > 0)
+                    {
+                        squares.push((id, true));
+                        continue;
+                    }
+                    if u.square() {
+                        if u.square_until > 0 && self.ticks >= u.square_until {
+                            squares.push((id, false));
+                        }
+                        continue;
+                    }
+                }
                 let nearest = seen
                     .iter()
                     .map(|&j| (j, pos.dist(self.units[j].position)))
@@ -359,6 +387,18 @@ impl World {
                 if chosen.len() >= 4 {
                     break;
                 }
+            }
+        }
+        for (id, form) in squares {
+            if form {
+                if !self.units[id].square() {
+                    self.hold(id);
+                    self.set_density(id, 2);
+                }
+                self.units[id].square_until = self.ticks + 180;
+            } else {
+                self.set_density(id, 1);
+                self.units[id].square_until = 0;
             }
         }
         for m in pending {

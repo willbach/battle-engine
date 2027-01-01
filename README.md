@@ -25,6 +25,14 @@ France must hold the objective alone for 10 consecutive seconds within 150 secon
 | Q / E, R / F, Z / X | Orbit, tilt and zoom. The wheel also zooms. |
 | **Pause** / **Resume** | Stop or continue the simulation. |
 
+## Defend against cavalry
+
+In a firearm scenario, select a group and choose **Square** under spacing. Use **Hold** and allow time for the ranks to form. Each formation needs at least 12 soldiers. The menu shows whether the group carries bayonets. Only the soldiers facing the target can fire from the square.
+
+To deploy a prepared square, set `kind: 3`, `weaponId: "flintlock-musket"`, `sidearmId: "socket-bayonet"` and `square: true` on a scenario group. Omit `square` to start in line. The adaptive AI can order a square when it sees cavalry approach.
+
+A steady bayonet square can stop a charge from any direction. Movement, disorder, low morale or exhaustion remove this protection. A line with bayonets can still use them in melee.
+
 ## Run locally
 
 Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Fight Every Battle checkout.

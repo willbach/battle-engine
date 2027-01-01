@@ -37,7 +37,12 @@ test("Roster and historical references agree on primary and secondary profiles",
         roster[i].weapon === w.profile ||
           (w.profile === "dagger" && roster[i].weapon === "sword"),
       );
-    for (const i of w.secondary) assert.equal(roster[i].sidearm, w.profile);
+    for (const i of w.secondary) {
+      if (w.family === "Bayonet") {
+        assert.equal(roster[i].base_kind, 3);
+        assert.notEqual(w.id, "plug-bayonet");
+      } else assert.equal(roster[i].sidearm, w.profile);
+    }
     if (!w.profile) assert.equal(w.primary.length + w.secondary.length, 0);
   }
 });
@@ -175,4 +180,24 @@ test("Every entry has a distinct set of active combat values and deploys in WASM
   assert.equal(w.weapon_key(0, 1), 0);
   w.begin(0);
   assert.equal(w.configure_kit(0, 2, 1, arsenal.lookup("bow").key, 0), 0);
+});
+
+test("Only compatible long guns can carry fixed bayonets", () => {
+  const cmd = {
+    ids: [0],
+    kind: 3,
+    weaponId: "flintlock-musket",
+    sidearmId: "socket-bayonet",
+  };
+  const opts = { allowApproximation: true, allowCandidates: true };
+  assert.equal(
+    arsenal.configure(cmd, opts).equipment.sidearmId,
+    "socket-bayonet",
+  );
+  assert.throws(() =>
+    arsenal.configure({ ...cmd, sidearmId: "plug-bayonet" }, opts),
+  );
+  assert.throws(() =>
+    arsenal.configure({ ...cmd, weaponId: "matchlock-gun" }, opts),
+  );
 });

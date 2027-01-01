@@ -1,8 +1,8 @@
 pub use protection::item_reduction;
 mod protection;
 use protection::{Impact, Protection};
-mod advanced;
 mod adaptive;
+mod advanced;
 mod ambush_ai;
 mod army_plan;
 #[cfg(test)]
@@ -166,6 +166,7 @@ pub struct Spec {
 #[derive(Clone, Debug)]
 pub struct Formation {
     reaction: adaptive::Reaction,
+    square_until: u32,
     pub position: Point,
     pub goal: Point,
     pub angle: f32,
@@ -313,6 +314,16 @@ fn slot(unit: &Formation, spec: Spec, index: usize) -> Point {
     slot_with_rotation(unit, spec, index, unit.angle.sin_cos())
 }
 fn slot_with_rotation(unit: &Formation, spec: Spec, index: usize, (s, c): (f32, f32)) -> Point {
+    if unit.square() && unit.initial_size >= 12 {
+        let q = contact::square_slot(index, unit.initial_size);
+        return unit.position.add(
+            Point {
+                x: q.x * c + q.z * s,
+                z: -q.x * s + q.z * c,
+            }
+            .mul(spacing(unit, spec)),
+        );
+    }
     let columns = unit.columns.min(unit.alive.max(1));
     let rows = unit.alive.max(1).div_ceil(columns);
     let x = (index % columns) as f32 - (columns - 1) as f32 / 2.;
@@ -377,7 +388,7 @@ impl World {
                                 (if lanes == 16 { 105. } else { 80. }) / (rows.max(2) - 1) as f32
                             })),
                 };
-                let (kind, p, columns, keys, protection, size) = if scenario::ACTIVE {
+                let (kind, p, columns, keys, protection, size, square) = if scenario::ACTIVE {
                     scenario::deploy(i)
                 } else {
                     (
@@ -387,6 +398,7 @@ impl World {
                         [0, 0],
                         Protection::default(),
                         specs[kind].count,
+                        false,
                     )
                 };
                 let spec = specs[kind];
@@ -397,6 +409,7 @@ impl World {
                 };
                 Formation {
                     reaction: Default::default(),
+                    square_until: 0,
                     position: p,
                     goal: p,
                     angle: a,
@@ -417,8 +430,8 @@ impl World {
                     initial_size: size,
                     morale: spec.morale,
                     fatigue: 0.,
-                    running: true,
-                    density: 1,
+                    running: !square,
+                    density: if square { 2 } else { 1 },
                     melee_mode: false,
                     cohesion: 1.,
                     disruption: 0.,
@@ -1268,7 +1281,16 @@ impl World {
                 self.soldiers[i].action = s.action.signum() * (s.action.abs() - DT).max(0.);
                 continue;
             }
-            let mut target = slot_with_rotation(u, spec, ranks[s.unit], rotations[s.unit]);
+            let mut target = slot_with_rotation(
+                u,
+                spec,
+                if u.square() {
+                    i % PER_UNIT
+                } else {
+                    ranks[s.unit]
+                },
+                rotations[s.unit],
+            );
             if let Some(c) = &u.crossing {
                 if ranks[s.unit] == 0 && c.water() {
                     c.queue(
@@ -1303,21 +1325,33 @@ impl World {
                         if opposed && set[t.unit] {
                             let line = &self.units[t.unit];
                             let offset = s.p.sub(t.p);
-                            let factor = contact::advance_factor(
-                                line,
-                                line.primary(self.specs[line.kind]),
-                                offset,
-                                // The lance can strike over the point. Its length
-                                // does not let the horse pass through the pike.
-                                if spec.category == Category::Cavalry {
-                                    2.1
+                            let factor = if line.square() {
+                                if spec.category == Category::Cavalry && offset.length() < 3.35 {
+                                    0.01
                                 } else {
-                                    u.contact(spec).reach
-                                },
-                            );
+                                    1.
+                                }
+                            } else {
+                                contact::advance_factor(
+                                    line,
+                                    line.contact(self.specs[line.kind]),
+                                    offset,
+                                    // The lance can strike over the point. Its length
+                                    // does not let the horse pass through the pike.
+                                    if spec.category == Category::Cavalry {
+                                        2.1
+                                    } else {
+                                        u.contact(spec).reach
+                                    },
+                                )
+                            };
                             if factor < resistance && self.pike_attack(j, s.p) {
                                 resistance = factor;
-                                away = front(line.angle);
+                                away = if line.square() {
+                                    offset.norm()
+                                } else {
+                                    front(line.angle)
+                                };
                             }
                         }
                         let d = s.p.dist(t.p);
@@ -1613,7 +1647,11 @@ impl World {
             out[i * 8..i * 8 + 8].copy_from_slice(&[
                 s.p.x,
                 s.p.z,
-                u.angle,
+                if u.square() && u.initial_size >= 12 {
+                    u.angle - (i % 4) as f32 * std::f32::consts::FRAC_PI_2
+                } else {
+                    u.angle
+                },
                 s.unit as f32,
                 if s.escaped {
                     0.

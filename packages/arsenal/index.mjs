@@ -55,6 +55,14 @@ export function createArsenal(catalog) {
     const equipment = { weaponId: bind(weaponId, "primary") };
     if (sidearmId !== undefined)
       equipment.sidearmId = bind(sidearmId, "secondary");
+    if (
+      sidearmId &&
+      lookup(sidearmId).family === "Bayonet" &&
+      !["Musket", "Rifle", "Breechloader", "Repeater"].includes(
+        lookup(weaponId).family,
+      )
+    )
+      throw new RangeError("A fixed bayonet requires a compatible long gun");
     return {
       equipment,
       command: {

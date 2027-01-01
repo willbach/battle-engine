@@ -2,9 +2,11 @@
 use crate::*;
 
 pub(crate) fn braced(u: &Formation, s: Spec) -> bool {
-    matches!(s.weapon, Weapon::Spear | Weapon::Pike)
-        && u.hold
-        && !u.routed
+    (if u.square() {
+        u.has_bayonet() && u.alive >= 12
+    } else {
+        matches!(s.weapon, Weapon::Spear | Weapon::Pike) && u.hold && !u.has_bayonet()
+    }) && !u.routed
         && !u.withdrawn
         && u.alive > 0
         && u.route.is_empty()
@@ -21,7 +23,7 @@ pub(crate) fn advance_factor(defender: &Formation, weapon: Spec, offset: Point, 
     let d = offset.length();
     if d >= weapon.reach
         || d <= reach.max(weapon.min_reach)
-        || front(defender.angle).dot(offset.norm()) < 0.65
+        || (!defender.square() && front(defender.angle).dot(offset.norm()) < 0.65)
     {
         return 1.;
     }
@@ -65,5 +67,31 @@ impl World {
             | (((u.charge > 0.) as u32) << 1)
             | ((u.prepared() as u32) << 2)
             | ((pressured as u32) << 8)
+    }
+}
+
+impl Formation {
+    pub(crate) fn square(&self) -> bool {
+        self.kind % 11 == 3 && self.density == 2 && !self.routed && self.crossing.is_none()
+    }
+    pub(crate) fn has_bayonet(&self) -> bool {
+        self.kit.as_ref().is_some_and(|k| k.bayonet)
+    }
+}
+
+// Distribute each set of four files over the four faces. Leave the center
+// clear. Fill the second perimeter after the first is complete.
+pub(crate) fn square_slot(i: usize, count: usize) -> Point {
+    let outer = count.div_ceil(8) + 1;
+    let inner = i >= outer * 4;
+    let span = if inner { outer - 2 } else { outer };
+    let file = i / 4 - if inner { outer } else { 0 };
+    let half = span as f32 * 0.5;
+    let t = file as f32 - half;
+    match i % 4 {
+        0 => Point { x: t, z: -half },
+        1 => Point { x: half, z: t },
+        2 => Point { x: -t, z: half },
+        _ => Point { x: -half, z: -t },
     }
 }

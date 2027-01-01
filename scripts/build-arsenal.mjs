@@ -79,10 +79,13 @@ for (const line of read(base + "types.txt", "utf8").split(/\r?\n/)) {
     const secondary = roster
       .filter(
         (t) =>
-          t.sidearm === profile &&
-          stats.mode === "melee" &&
-          stats.reach <= 2.25 &&
-          !["Naval", "Siege assault"].includes(family),
+          (t.base_kind === 3 &&
+            family === "Bayonet" &&
+            name !== "Plug bayonet") ||
+          (t.sidearm === profile &&
+            stats.mode === "melee" &&
+            stats.reach <= 2.25 &&
+            !["Naval", "Siege assault"].includes(family)),
       )
       .map((t) => t.id);
     assert(primary.length, name);

@@ -489,9 +489,16 @@ if (preview) {
       ended ||
       !!order ||
       (started && (!chance || !s.orders.includes("Hold")));
+    const gun = groups[selected].kind % 11 === 3;
+    const points = gun && groups[selected].sidearmId?.endsWith("bayonet");
+    $("density").options[2].textContent = gun
+      ? points ? "Square · bayonets" : "Square · no bayonets"
+      : "Close · walk only";
     $("density").disabled = locked;
     $("density").options[2].disabled = !!ranged;
-    $("density").title = ranged
+    $("density").title = gun
+      ? "Hold position and let the square form. Fixed bayonets stop charging cavalry while the ranks stay steady."
+      : ranged
       ? "Draw sidearms before closing ranks."
       : "Close ranks can only walk.";
     $("density").value = String(formations[ids[0] * 40 + 17] ?? 1);

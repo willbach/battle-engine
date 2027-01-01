@@ -40,6 +40,7 @@ struct Stats {
 }
 #[derive(Debug, Deserialize)]
 struct Record {
+    family: String,
     key: u32,
     primary: Vec<usize>,
     secondary: Vec<usize>,
@@ -59,6 +60,7 @@ fn catalog() -> &'static [Record] {
 // Two precomputed specs per equipped formation. No string matching during play.
 #[derive(Clone, Debug)]
 pub(crate) struct Kit {
+    pub(crate) bayonet: bool,
     impacts: [Impact; 2],
     keys: [u32; 2],
     primary: Spec,
@@ -158,6 +160,15 @@ pub(crate) fn weapon_id(name: &str, kind: usize, secondary: bool) -> Option<u32>
         })
         .map(|r| r.key)
 }
+pub(crate) fn takes_bayonet(key: u32) -> bool {
+    catalog().iter().any(|r| {
+        r.key == key
+            && matches!(
+                r.family.as_str(),
+                "Musket" | "Rifle" | "Breechloader" | "Repeater"
+            )
+    })
+}
 pub(crate) fn resolve(specs: &[Spec], kind: usize, [key, secondary]: [u32; 2]) -> Option<Box<Kit>> {
     if key == 0 {
         return None;
@@ -182,6 +193,7 @@ pub(crate) fn resolve(specs: &[Spec], kind: usize, [key, secondary]: [u32; 2]) -
     } else {
         r.stats.impact
     };
+    let mut bayonet = false;
     let contact = if secondary == 0 {
         sidearm(primary)
     } else {
@@ -192,9 +204,19 @@ pub(crate) fn resolve(specs: &[Spec], kind: usize, [key, secondary]: [u32; 2]) -
             return None;
         }
         melee_impact = other.stats.impact;
-        other.stats.apply(sidearm(base), sidearm(regular))
+        let mut s = other.stats.apply(sidearm(base), sidearm(regular));
+        if other.family == "Bayonet" && base.base_kind == 3 {
+            if !takes_bayonet(key) {
+                return None;
+            }
+            bayonet = true;
+            s.weapon = Weapon::Spear;
+            s.range = 0.;
+        }
+        s
     };
     Some(Box::new(Kit {
+        bayonet,
         impacts: [r.stats.impact, melee_impact],
         keys: [key, secondary],
         primary,

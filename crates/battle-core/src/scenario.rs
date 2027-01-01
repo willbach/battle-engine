@@ -16,6 +16,8 @@ struct Advance {
 }
 #[derive(Deserialize)]
 struct Group {
+    #[serde(default)]
+    square: bool,
     siege: Option<String>,
     #[serde(default)]
     defenses: [Option<String>; 5],
@@ -137,6 +139,7 @@ pub fn load(bytes: &[u8]) -> bool {
                         || a.rank_delay > 3600
                         || a.line_z.is_some_and(|z| !(-160.0..=160.).contains(&z))
                 })
+                || (g.square && (g.kind % 11 != 3 || g.size < 12))
                 || g.kind >= 33
                 || g.count > PER_SIDE
                 || g.size > 100
@@ -168,6 +171,9 @@ pub fn load(bytes: &[u8]) -> bool {
                 };
                 g.keys[i] = key;
             }
+        }
+        if g.kind % 11 == 3 && g.keys[1] != 0 && !arsenal::takes_bayonet(g.keys[0]) {
+            return false;
         }
     }
     data.travel = vec![[0.; 2]; 256];
@@ -283,7 +289,7 @@ pub fn setup(specs: &mut [Spec]) {
     // Empty storage at the end of each army.
     specs[11].count = 0;
 }
-pub(crate) fn deploy(id: usize) -> (usize, Point, usize, [u32; 2], Protection, usize) {
+pub(crate) fn deploy(id: usize) -> (usize, Point, usize, [u32; 2], Protection, usize, bool) {
     let mut k = id % PER_SIDE;
     for g in field().groups.iter().filter(|g| g.side == id / PER_SIDE) {
         if k < g.count {
@@ -300,11 +306,20 @@ pub(crate) fn deploy(id: usize) -> (usize, Point, usize, [u32; 2], Protection, u
                 g.keys,
                 g.protection,
                 g.size,
+                g.square,
             );
         }
         k -= g.count;
     }
-    (11, Point::default(), 10, [0, 0], Protection::default(), 0)
+    (
+        11,
+        Point::default(),
+        10,
+        [0, 0],
+        Protection::default(),
+        0,
+        false,
+    )
 }
 // A scripted reserve cannot leave its line before its assigned departure.
 pub(crate) fn awaiting_advance(id: usize, tick: u32) -> bool {
