@@ -1107,3 +1107,28 @@ fn square_assignments_shorten_paths_and_survive_losses() {
         }
     }
 }
+
+#[test]
+fn trees_slow_riders_and_cancel_dense_forest_charge() {
+    for (kind, speed, density) in [(0, 0.35, 1.), (1, 0.55, 0.5)] {
+        let patch = terrain::patches(0).find(|p| p.kind == kind).unwrap();
+        let p = Point {
+            x: patch.x,
+            z: patch.z,
+        };
+        assert_eq!(terrain::trees(0, p), density);
+        assert_eq!(tactics::travel_speed(0, p, true), speed);
+        assert!(tactics::travel_speed(0, p, false) > speed);
+        let mut w = field();
+        deploy(&mut w, 0, 1, 24, p.z);
+        w.units[0].position = p;
+        w.units[0].charge = 2.;
+        w.units[0].runup = 10.;
+        w.units[0].running = true;
+        w.move_units();
+        assert_eq!(w.units[0].charge == 0., kind == 0);
+        if kind == 0 {
+            assert_eq!(w.units[0].runup, 0.);
+        }
+    }
+}

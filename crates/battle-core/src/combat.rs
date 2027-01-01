@@ -130,7 +130,8 @@ impl World {
                         || (d < 25. && !self.units[id].ambush)
                     {
                         self.units[id].target = Some(t);
-                        if self.automated(id) {
+                        // Acquiring a target must not release a stationary square.
+                        if self.automated(id) && !self.units[id].square() {
                             self.units[id].hold = spec.range > 0.
                                 && self.units[id].route.is_empty()
                                 && scenario::forts().is_some_and(|f| {
@@ -316,6 +317,7 @@ impl World {
                 && spec.range == 0.
                 && spec.charge > 0.
                 && u.runup > 8.
+                && (spec.category != Category::Cavalry || terrain::trees(self.map, position) < 1.)
                 && d - own_depth - enemy_depth < spec.speed * 2. + spec.reach
                 && front(u.angle).dot(target.sub(position).norm()) > 0.65
                 && u.charge <= 0.
@@ -469,8 +471,20 @@ impl World {
             } else {
                 damage_factor
             };
+            // Use each rider's position. A formation can straddle the tree line.
+            let trees = if sa.category == Category::Cavalry {
+                terrain::trees(self.map, attacker.p)
+            } else {
+                0.
+            };
+            let defender_trees = if sb.category == Category::Cavalry {
+                terrain::trees(self.map, defender.p)
+            } else {
+                0.
+            };
             let charge = if !cover.0 && a.charge > 0. && attacker.charge_epoch != a.charge_epoch {
                 sa.charge.min(60.)
+                    * (1. - trees)
                     * self.weather.charge(self.weather_rules)
                     * (if sa.category == Category::Cavalry && braced {
                         0.08
@@ -486,6 +500,7 @@ impl World {
                 matchup(sa, sb)
             };
             let defense = sb.defense
+                * (1. - 0.3 * defender_trees)
                 * guard
                 * (if rear {
                     0.25
@@ -494,14 +509,7 @@ impl World {
                 } else {
                     1.
                 });
-            let forest_penalty = if sa.category == Category::Cavalry
-                && terrain::at_on(self.map, attacker.p)
-                    .is_some_and(|k| terrain::MAP.types[k].forest)
-            {
-                0.05
-            } else {
-                0.
-            };
+            let forest_penalty = 0.18 * trees;
             // Apply the relative adjustment once, before the existing hit limits and cover.
             let footing = melee_footing(
                 self.elevation(attacker.p) - self.elevation(defender.p),
@@ -521,6 +529,7 @@ impl World {
                 + charge * 0.7
                 + bonus.damage
                 + if counter { 14. + 0.25 * sb.charge } else { 0. })
+                * (1. - 0.25 * trees)
                 * (if rear { 1.35 } else { 1. })
                 * damage_factor;
             let block = if b.protection.shield() {

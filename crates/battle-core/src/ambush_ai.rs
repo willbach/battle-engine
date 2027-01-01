@@ -76,6 +76,7 @@ impl World {
             for id in army {
                 let u = &self.units[id];
                 if u.trap.is_some()
+                    || u.square()
                     || u.control.manual
                     || u.control.mode != 0
                     || u.searching

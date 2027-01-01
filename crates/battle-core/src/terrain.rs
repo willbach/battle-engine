@@ -90,6 +90,15 @@ pub fn at_on(map: usize, p: Point) -> Option<usize> {
         .find(|t| p.dist(Point { x: t.x, z: t.z }) <= t.radius)
         .map(|t| t.kind)
 }
+// Trunks obstruct mounted movement even when seasonal foliage is bare.
+// Dense stands prevent a run-up. Open groves allow a partial charge.
+pub(crate) fn trees(map: usize, p: Point) -> f32 {
+    match at_on(map, p) {
+        Some(0) => 1.,
+        Some(k) if MAP.types[k].forest => 0.5,
+        _ => 0.,
+    }
+}
 pub fn forbidden_on(map: usize, p: Point, padding: f32) -> bool {
     patches(map).any(|t| {
         MAP.types[t.kind].blocked_cavalry && p.dist(Point { x: t.x, z: t.z }) < t.radius + padding

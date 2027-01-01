@@ -48,11 +48,18 @@ pub fn height_on(map: usize, p: Point) -> f32 {
 pub fn ground_speed(p: Point) -> f32 {
     ground_speed_on(0, p)
 }
-pub fn ground_speed_on(map: usize, p: Point) -> f32 {
+pub(crate) fn travel_speed(map: usize, p: Point, mounted: bool) -> f32 {
     if scenario::ACTIVE {
-        return scenario::speed(p, false);
+        return scenario::speed(p, mounted);
     }
-    terrain::at_on(map, p).map_or(1., |k| [0.72, 0.86, 0.9, 0.94, 1., 0.65, 0.45][k])
+    terrain::at_on(map, p).map_or(1., |k| match (mounted, k) {
+        (true, 0) => 0.35,
+        (true, 1) => 0.55,
+        _ => [0.72, 0.86, 0.9, 0.94, 1., 0.65, 0.45][k],
+    })
+}
+pub fn ground_speed_on(map: usize, p: Point) -> f32 {
+    travel_speed(map, p, false)
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Waypoint {

@@ -987,11 +987,8 @@ impl World {
                 u.runup = 0.;
                 u.charge = 0.;
             }
-            let pace = (if scenario::ACTIVE {
-                scenario::speed(u.position, spec.category == Category::Cavalry)
-            } else {
-                ground_speed_on(self.map, u.position)
-            }) * self.weather.speed(self.weather_rules, spec, u.position)
+            let pace = tactics::travel_speed(self.map, u.position, mounted)
+                * self.weather.speed(self.weather_rules, spec, u.position)
                 * scenario::gait(running, mounted, in_ford)
                 * if u.density == 2 { 0.8 } else { 1. };
             let mut bypass = None;
@@ -1186,6 +1183,10 @@ impl World {
             }
             if !Travel::from(spec).allows(self.map, old, u.position) {
                 u.position = old;
+            }
+            if mounted && terrain::trees(self.map, u.position) == 1. {
+                u.charge = 0.;
+                u.runup = 0.;
             }
             let moving = u.position.dist(old) > 0.001;
             if moving
@@ -1444,7 +1445,7 @@ impl World {
             let in_ford = scenario::ford(s.p);
             let mounted = spec.category == Category::Cavalry;
             let step = (spec.speed
-                * ground_speed_on(self.map, s.p)
+                * tactics::travel_speed(self.map, s.p, mounted)
                 * self.weather.speed(self.weather_rules, spec, s.p)
                 * scenario::gait(u.running, mounted, in_ford)
                 * (if u.density == 2 { 0.8 } else { 1. })
@@ -1719,7 +1720,11 @@ impl World {
                 u.searching as u8 as f32,
                 u.ambush as u8 as f32,
                 u.ambushed,
-                ground_speed_on(self.map, u.position),
+                tactics::travel_speed(
+                    self.map,
+                    u.position,
+                    self.specs[u.kind].category == Category::Cavalry,
+                ),
                 u.flank,
                 u.kills as f32,
                 u.initial_size as f32,

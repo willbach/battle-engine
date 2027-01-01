@@ -33,6 +33,8 @@ To deploy a prepared square, set `kind: 3`, `weaponId: "flintlock-musket"`, `sid
 
 A steady bayonet square can stop a charge from any direction. Movement, disorder, low morale or exhaustion remove this protection. A line with bayonets can still use them in melee.
 
+Dense forest cancels a mounted charge and resets the approach distance. Riders need a new run in clear ground. Groves halve the charge bonus. The standard maps use 35% mounted speed in dense forest and 55% in groves. Each rider uses the terrain under the horse. Trees also reduce mounted melee accuracy, damage and defence. Seasonal leaf cover affects visibility separately.
+
 ## Run locally
 
 Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Fight Every Battle checkout.
