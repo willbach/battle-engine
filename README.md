@@ -27,7 +27,7 @@ France must hold the objective alone for 10 consecutive seconds within 150 secon
 
 ## Run locally
 
-Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Battle Atlas checkout.
+Install **Node.js 22.12 or newer** with npm. Use a recent desktop browser. The repository includes the compiled simulation, equipment tables, models, textures and demo scenario. You can run it without Rust, a database, API keys or a Fight Every Battle checkout.
 
 ```sh
 git clone https://github.com/willbach/battle-engine.git
